@@ -20,4 +20,3 @@ namespace MusteriKayitSistemi.Migrations
         }
     }
 }
-// AAAA

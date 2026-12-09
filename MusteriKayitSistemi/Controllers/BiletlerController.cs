@@ -37,7 +37,11 @@ namespace MusteriKayitSistemi.Controllers
                 Id = bilet.Id,
                 MusteriId = bilet.MusteriId,
                 SeansId = bilet.SeansId,
-                KoltukNo = bilet.KoltukNo
+                KoltukNo = bilet.KoltukNo,
+                IzleyiciAdi = bilet.IzleyiciAdi,
+                Telefon = bilet.Telefon,
+                Durum = bilet.Durum,
+                OlusturmaTarihi = bilet.OlusturmaTarihi
             };
 
             return Ok(dto);
@@ -77,6 +81,10 @@ namespace MusteriKayitSistemi.Controllers
             mevcutBilet.MusteriId = hedefMusteriId;
             mevcutBilet.SeansId = dto.SeansId;
             mevcutBilet.KoltukNo = dto.KoltukNo;
+            if (dto.IzleyiciAdi != null)
+                mevcutBilet.IzleyiciAdi = dto.IzleyiciAdi.Trim();
+            if (dto.Telefon != null)
+                mevcutBilet.Telefon = dto.Telefon.Trim();
 
             await _biletRepo.KaydetAsync();
             return NoContent();
@@ -98,7 +106,9 @@ namespace MusteriKayitSistemi.Controllers
             {
                 MusteriId = hedefMusteriId,
                 SeansId = dto.SeansId,
-                KoltukNo = dto.KoltukNo
+                KoltukNo = dto.KoltukNo,
+                IzleyiciAdi = dto.IzleyiciAdi?.Trim() ?? string.Empty,
+                Telefon = dto.Telefon?.Trim()
             };
 
             await _biletRepo.EkleAsync(yeniBilet);
@@ -109,7 +119,11 @@ namespace MusteriKayitSistemi.Controllers
                 Id = yeniBilet.Id,
                 MusteriId = yeniBilet.MusteriId,
                 SeansId = yeniBilet.SeansId,
-                KoltukNo = yeniBilet.KoltukNo
+                KoltukNo = yeniBilet.KoltukNo,
+                IzleyiciAdi = yeniBilet.IzleyiciAdi,
+                Telefon = yeniBilet.Telefon,
+                Durum = yeniBilet.Durum,
+                OlusturmaTarihi = yeniBilet.OlusturmaTarihi
             };
 
             return Ok(sonuc);
@@ -129,4 +143,5 @@ namespace MusteriKayitSistemi.Controllers
         }
     }
 }
-//yorumsatırı..
+//yorum
+//aaa

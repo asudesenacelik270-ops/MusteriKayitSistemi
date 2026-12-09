@@ -18,7 +18,6 @@ builder.Services.AddScoped<IBiletRepository, BiletRepository>();
 
 var app = builder.Build();
 
-// Hem yerelde hem Somee'de (Production) Swagger'ın açılması için dışarı alındı
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
@@ -26,10 +25,8 @@ app.UseSwaggerUI(c =>
 });
 
 app.UseHttpsRedirection();
-
 app.UseDefaultFiles();
 app.UseStaticFiles();
-
 app.UseAuthorization();
 
 app.MapControllers();

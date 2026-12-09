@@ -23,6 +23,7 @@ namespace MusteriKayitSistemi.Controllers
         public async Task<IActionResult> TumunuGetir()
         {
             var liste = await _context.Etkinlikler
+                .AsNoTracking()
                 .Select(e => new EtkinlikListeleDto
                 {
                     Id = e.Id,
@@ -42,6 +43,7 @@ namespace MusteriKayitSistemi.Controllers
         public async Task<IActionResult> IdIleGetir(int id)
         {
             var etkinlik = await _context.Etkinlikler
+                .AsNoTracking()
                 .Where(e => e.Id == id)
                 .Select(e => new EtkinlikListeleDto
                 {
@@ -72,6 +74,9 @@ namespace MusteriKayitSistemi.Controllers
 
             if (string.IsNullOrWhiteSpace(dto.EtkinlikAdi))
                 return BadRequest(new { mesaj = "Etkinlik adı boş bırakılamaz." });
+
+            if (dto.BiletFiyati < 0)
+                return BadRequest(new { mesaj = "Bilet fiyatı negatif olamaz." });
 
             var mevcutEtkinlik = await _context.Etkinlikler.FindAsync(id);
             if (mevcutEtkinlik == null)
@@ -108,6 +113,9 @@ namespace MusteriKayitSistemi.Controllers
 
             if (string.IsNullOrWhiteSpace(dto.EtkinlikAdi))
                 return BadRequest(new { mesaj = "Etkinlik adı boş bırakılamaz." });
+
+            if (dto.BiletFiyati < 0)
+                return BadRequest(new { mesaj = "Bilet fiyatı negatif olamaz." });
 
             var yeniEtkinlik = new Etkinlik
             {
