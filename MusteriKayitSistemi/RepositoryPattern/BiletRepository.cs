@@ -1,4 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using MusteriKayitSistemi.Models;
 using MusteriKayitSistemi.Veri;
 
@@ -23,23 +27,26 @@ namespace MusteriKayitSistemi.Repositories
 
         public async Task<bool> KoltukDoluMuAsync(int seansId, string koltukNo)
         {
+            var normalizedKoltuk = koltukNo.Trim().ToUpperInvariant();
+
             return await _context.Biletler.AnyAsync(b =>
                 b.SeansId == seansId &&
-                b.KoltukNo == koltukNo &&
+                b.KoltukNo.ToUpper() == normalizedKoltuk &&
                 b.Durum != "Iptal");
         }
 
         public async Task<object> DetayliListeyiGetirAsync()
         {
             return await _context.Biletler
+                .AsNoTracking()
                 .Include(b => b.Seans)
-                .ThenInclude(s => s!.Film)
+                    .ThenInclude(s => s!.Film)
                 .Select(b => new
                 {
                     b.Id,
                     b.SeansId,
-                    FilmAdi = b.Seans != null && b.Seans.Film != null ? b.Seans.Film.FilmAdi : "",
-                    SalonAdi = b.Seans != null ? b.Seans.SalonAdi : "",
+                    FilmAdi = b.Seans != null && b.Seans.Film != null ? b.Seans.Film.FilmAdi : string.Empty,
+                    SalonAdi = b.Seans != null ? b.Seans.SalonAdi : string.Empty,
                     TarihSaat = b.Seans != null ? b.Seans.TarihSaat : DateTime.MinValue,
                     b.KoltukNo,
                     b.IzleyiciAdi,
@@ -67,7 +74,15 @@ namespace MusteriKayitSistemi.Repositories
 
         public async Task KaydetAsync()
         {
-            var v = await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex)
+            {
+                var detay = ex.InnerException?.Message ?? ex.Message;
+                throw new InvalidOperationException($"Veritabanına kaydedilirken hata oluştu: {detay}", ex);
+            }
         }
     }
 }

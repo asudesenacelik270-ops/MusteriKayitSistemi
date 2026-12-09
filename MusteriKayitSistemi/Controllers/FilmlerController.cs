@@ -86,7 +86,7 @@ namespace MusteriKayitSistemi.Controllers
             };
 
             await _context.Filmler.AddAsync(yeniFilm);
-            await _context.SaveChangesAsync();
+            int v = await _context.SaveChangesAsync();
 
             var sonuc = new FilmListeleDto
             {

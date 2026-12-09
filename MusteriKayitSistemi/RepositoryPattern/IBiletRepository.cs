@@ -1,4 +1,6 @@
-﻿using MusteriKayitSistemi.Models;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+using MusteriKayitSistemi.Models;
 
 namespace MusteriKayitSistemi.Repositories
 {

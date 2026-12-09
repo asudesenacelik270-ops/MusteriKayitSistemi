@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
 
@@ -8,6 +9,7 @@ namespace MusteriKayitSistemi.Models
     {
         public int Id { get; set; }
 
+        [Required]
         public int SeansId { get; set; }
 
         [JsonIgnore]
@@ -31,6 +33,7 @@ namespace MusteriKayitSistemi.Models
         [MaxLength(30)]
         public string? Telefon { get; set; }
 
+        [Required]
         [MaxLength(20)]
         public string Durum { get; set; } = "Satildi";
 

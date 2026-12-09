@@ -23,14 +23,14 @@ namespace MusteriKayitSistemi.Veri
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
             modelBuilder.Entity<Odeme>()
                 .Property(o => o.Tutar)
                 .HasColumnType("decimal(18,2)");
 
-            // Etkinlik modelinde BiletFiyati alanı varsa migration uyarısını önlemek için açabilirsin:
-            // modelBuilder.Entity<Etkinlik>()
-            //     .Property(e => e.BiletFiyati)
-            //     .HasColumnType("decimal(18,2)");
+            modelBuilder.Entity<Etkinlik>()
+                .Property(e => e.BiletFiyati)
+                .HasColumnType("decimal(18,2)");
         }
     }
 }
