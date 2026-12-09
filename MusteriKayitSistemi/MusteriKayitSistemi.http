@@ -1,0 +1,6 @@
+@MusteriKayitSistemi_HostAddress = http://localhost:5030
+
+GET {{MusteriKayitSistemi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

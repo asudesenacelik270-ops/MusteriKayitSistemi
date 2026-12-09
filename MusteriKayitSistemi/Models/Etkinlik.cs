@@ -1,0 +1,13 @@
+﻿namespace MusteriKayitSistemi.Models
+{
+    public class Etkinlik
+    {
+        public int Id { get; set; }
+        public string EtkinlikAdi { get; set; } = string.Empty;
+        public string? Tur { get; set; }
+        public string? Aciklama { get; set; }
+        public DateTime TarihSaat { get; set; }
+        public string? Konum { get; set; }
+        public decimal BiletFiyati { get; set; }
+    }
+}

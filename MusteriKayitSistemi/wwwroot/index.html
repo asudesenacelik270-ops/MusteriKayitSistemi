@@ -1,0 +1,982 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KADRIX Bilet | Vizyondaki Filmler</title>
+    <style>
+        // Genel sayfa sifirlama ve kutu boyutlandirma ayarlari
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        // Ust gezinme cubugu
+        .navbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .nav-ic {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: 900;
+            color: #111827;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .logo-ikon {
+            background: #e11d48;
+            color: #ffffff;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .arama-kutu {
+            flex: 1;
+            min-width: 240px;
+            display: flex;
+            align-items: center;
+            background: #f9fafb;
+            border: 1px solid #d1d5db;
+            border-radius: 999px;
+            padding: 4px 14px;
+            height: 42px;
+            gap: 10px;
+        }
+
+        .sehir-sec {
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            font-weight: 700;
+            color: #111827;
+            border-right: 1px solid #d1d5db;
+            padding-right: 10px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .arama-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            color: #111827;
+            outline: none;
+        }
+
+        .btn-acik {
+            background: #ffffff;
+            color: #111827;
+            border: 1px solid #d1d5db;
+            padding: 9px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-koyu {
+            background: #111827;
+            color: #ffffff;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rozet-sayac {
+            background: #e11d48;
+            color: #ffffff;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 11px;
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 24px 20px;
+        }
+
+        // Filtreleme alani stilleri
+        .filtre-bar {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .filtre-item {
+            flex: 1;
+            min-width: 150px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+            .filtre-item label {
+                font-size: 11px;
+                font-weight: 700;
+                color: #6b7280;
+            }
+
+            .filtre-item select,
+            .filtre-item input {
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                padding: 8px 10px;
+                font-size: 13px;
+                font-weight: 600;
+                background: #f9fafb;
+                outline: none;
+            }
+
+        .chip-satir {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .chip {
+            border: 1px solid #d1d5db;
+            background: #ffffff;
+            color: #374151;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+            .chip.aktif {
+                background: #111827;
+                color: #ffffff;
+                border-color: #111827;
+            }
+
+        .ust-baslik {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+            .ust-baslik h1 {
+                font-size: 24px;
+                font-weight: 900;
+            }
+
+        // Film kartlari grid duzeni
+        .film-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        @media (max-width: 1024px) {
+            .film-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 560px) {
+            .film-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .film-kart {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+            .film-kart:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+            }
+
+        .afis {
+            height: 210px;
+            padding: 16px;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .afis-ust {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .afis-tur {
+            background: rgba(0, 0, 0, 0.35);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .afis-firsat {
+            background: #facc15;
+            color: #111827;
+            padding: 4px 8px;
+            border-radius: 999px;
+        }
+
+        .afis-ad {
+            font-size: 20px;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+
+        .afis-alt {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .kart-govde {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .kart-sehir {
+            font-size: 12px;
+            font-weight: 700;
+            color: #6b7280;
+        }
+
+        .kart-baslik {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .kart-alt {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px solid #f3f4f6;
+        }
+
+        .fiyat {
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .bilet-al-btn {
+            background: #e11d48;
+            color: #ffffff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        // Modal ve koltuk secimi stilleri
+        .modal-arka {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+            .modal-arka.acik {
+                display: flex;
+            }
+
+        .modal-kutu {
+            background: #ffffff;
+            width: 100%;
+            max-width: 540px;
+            border-radius: 16px;
+            padding: 22px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-ust {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .kapat-btn {
+            background: #f3f4f6;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .form-grup {
+            margin-bottom: 12px;
+        }
+
+            .form-grup label {
+                display: block;
+                font-size: 12px;
+                font-weight: 700;
+                margin-bottom: 5px;
+            }
+
+            .form-grup input,
+            .form-grup select {
+                width: 100%;
+                border: 1px solid #d1d5db;
+                border-radius: 10px;
+                padding: 9px 11px;
+                font-size: 13px;
+            }
+
+        .perde {
+            background: #111827;
+            color: #ffffff;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 6px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .koltuk-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .koltuk {
+            border: 1px solid #d1d5db;
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 8px 0;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+            .koltuk.secili {
+                background: #111827;
+                color: #ffffff;
+                border-color: #111827;
+            }
+
+            .koltuk.dolu {
+                background: #fee2e2;
+                color: #b91c1c;
+                border-color: #fca5a5;
+                cursor: not-allowed;
+            }
+
+        .ozet-bar {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .onay-btn {
+            width: 100%;
+            background: #111827;
+            color: #ffffff;
+            border: none;
+            padding: 11px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .mesaj {
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .fis {
+            margin-top: 12px;
+            border: 1.5px dashed #111827;
+            background: #fffbeb;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .bilet-satir {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .iptal-btn {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="nav-ic">
+            <a class="logo" onclick="filtreSifirla()">
+                <span class="logo-ikon">🎟</span>
+                <span>KADRIX Bilet</span>
+            </a>
+
+            <div class="arama-kutu">
+                <select id="sehirSec" class="sehir-sec" onchange="sehirSenkronla(this.value)">
+                    <option value="">Tüm Şehirler</option>
+                    <option value="İstanbul">İstanbul</option>
+                    <option value="Ankara">Ankara</option>
+                    <option value="İzmir">İzmir</option>
+                    <option value="Zonguldak">Zonguldak</option>
+                    <option value="Ereğli">Ereğli</option>
+                    <option value="Bursa">Bursa</option>
+                    <option value="Antalya">Antalya</option>
+                </select>
+                <input id="aramaInput" type="text" class="arama-input" placeholder="Film adı veya şehir ara..." oninput="filtreUygula()" />
+            </div>
+
+            <button type="button" class="btn-acik" onclick="yonetimAc()">+ Film / Seans Ekle</button>
+            <button type="button" class="btn-koyu" onclick="biletlerAc()">
+                Biletlerim <span id="biletSayac" class="rozet-sayac">0</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="filtre-bar">
+            <div class="filtre-item">
+                <label>Şehir</label>
+                <select id="altSehirSec" onchange="sehirSenkronla(this.value)">
+                    <option value="">Tüm Şehirler</option>
+                    <option value="İstanbul">İstanbul</option>
+                    <option value="Ankara">Ankara</option>
+                    <option value="İzmir">İzmir</option>
+                    <option value="Zonguldak">Zonguldak</option>
+                    <option value="Ereğli">Ereğli</option>
+                    <option value="Bursa">Bursa</option>
+                    <option value="Antalya">Antalya</option>
+                </select>
+            </div>
+            <div class="filtre-item">
+                <label>Kategori</label>
+                <select id="turSec" onchange="filtreUygula()">
+                    <option value="">Tümü</option>
+                    <option value="SİNEMA">Sinema</option>
+                    <option value="ANİMASYON">Animasyon</option>
+                    <option value="ÖZEL GÖSTERİM">Özel Gösterim</option>
+                </select>
+            </div>
+            <div class="filtre-item">
+                <label>Salon</label>
+                <select id="salonSec" onchange="filtreUygula()">
+                    <option value="">Tüm Salonlar</option>
+                </select>
+            </div>
+            <div class="filtre-item">
+                <label>&nbsp;</label>
+                <button type="button" class="btn-acik" onclick="filtreSifirla()">Filtreleri Sıfırla</button>
+            </div>
+        </div>
+
+        <div class="chip-satir">
+            <button type="button" class="chip aktif" onclick="etiketSec(this, 'tumu')">Tüm Filmler</button>
+            <button type="button" class="chip" onclick="etiketSec(this, 'kampanya')">Kampanyalı</button>
+            <button type="button" class="chip" onclick="etiketSec(this, 'seansli')">Seansı Olanlar</button>
+        </div>
+
+        <div class="ust-baslik">
+            <h1>Vizyondaki Filmler</h1>
+            <span id="durumRozet" style="font-size:12px; font-weight:700; color:#4b5563;"></span>
+        </div>
+
+        <div id="filmGrid" class="film-grid"></div>
+    </main>
+
+    // Bilet kesme penceresi
+    <div id="biletModal" class="modal-arka">
+        <div class="modal-kutu">
+            <div class="modal-ust">
+                <h3 id="biletModalBaslik">Bilet Kes</h3>
+                <button type="button" class="kapat-btn" onclick="modalKapat('biletModal')">✕</button>
+            </div>
+
+            <div class="form-grup">
+                <label>Seans</label>
+                <select id="seansSec" onchange="koltuklariCiz()"></select>
+            </div>
+
+            <div class="perde">PERDE</div>
+            <div id="koltukGrid" class="koltuk-grid"></div>
+
+            <div class="ozet-bar">
+                <span>Koltuk: <strong id="seciliKoltukYazi">-</strong></span>
+                <span>Toplam: <strong id="toplamTutarYazi">₺0</strong></span>
+            </div>
+
+            <div class="form-grup">
+                <label>İzleyici Adı Soyadı</label>
+                <input id="izleyiciInput" type="text" placeholder="Ad Soyad" />
+            </div>
+
+            <div class="form-grup">
+                <label>Telefon</label>
+                <input id="telefonInput" type="text" placeholder="05XX XXX XX XX" />
+            </div>
+
+            <button type="button" class="onay-btn" onclick="biletOnayla()">Biletleri Onayla</button>
+            <div id="biletMesaj" class="mesaj"></div>
+            <div id="fisAlani"></div>
+        </div>
+    </div>
+
+    // Kesilen biletler listesi penceresi
+    <div id="listeModal" class="modal-arka">
+        <div class="modal-kutu">
+            <div class="modal-ust">
+                <h3>Kesilen Biletler</h3>
+                <button type="button" class="kapat-btn" onclick="modalKapat('listeModal')">✕</button>
+            </div>
+            <div id="biletListeAlani"></div>
+        </div>
+    </div>
+
+    // Yeni film ve seans ekleme penceresi
+    <div id="yonetimModal" class="modal-arka">
+        <div class="modal-kutu">
+            <div class="modal-ust">
+                <h3>Film &amp; Seans Ekle</h3>
+                <button type="button" class="kapat-btn" onclick="modalKapat('yonetimModal')">✕</button>
+            </div>
+
+            <div class="form-grup">
+                <label>Film Adı</label>
+                <input id="ekleFilmAd" type="text" placeholder="Örn: Interstellar" />
+            </div>
+            <div class="form-grup">
+                <label>Tür</label>
+                <select id="ekleFilmTur">
+                    <option value="SİNEMA">SİNEMA</option>
+                    <option value="ANİMASYON">ANİMASYON</option>
+                    <option value="ÖZEL GÖSTERİM">ÖZEL GÖSTERİM</option>
+                </select>
+            </div>
+            <div class="form-grup">
+                <label>Şehir</label>
+                <select id="ekleFilmSehir">
+                    <option value="Zonguldak">Zonguldak</option>
+                    <option value="Ereğli">Ereğli</option>
+                    <option value="İstanbul">İstanbul</option>
+                    <option value="Ankara">Ankara</option>
+                    <option value="İzmir">İzmir</option>
+                    <option value="Bursa">Bursa</option>
+                    <option value="Antalya">Antalya</option>
+                </select>
+            </div>
+            <div class="form-grup">
+                <label>Fiyat (₺)</label>
+                <input id="ekleFilmFiyat" type="number" value="240" />
+            </div>
+            <button type="button" class="onay-btn" onclick="yeniFilmEkle()">Filmi Listeye Ekle</button>
+
+            <hr style="margin: 16px 0; border: none; border-top: 1px solid #e5e7eb;" />
+
+            <div class="form-grup">
+                <label>Seans Eklenecek Film</label>
+                <select id="ekleSeansFilm"></select>
+            </div>
+            <div class="form-grup">
+                <label>Salon</label>
+                <input id="ekleSeansSalon" type="text" placeholder="Örn: Salon 1 - IMAX" />
+            </div>
+            <div class="form-grup">
+                <label>Saat</label>
+                <input id="ekleSeansSaat" type="text" value="20:30" />
+            </div>
+            <button type="button" class="onay-btn" onclick="yeniSeansEkle()">Seansı Ekle</button>
+            <div id="yonetimMesaj" class="mesaj"></div>
+        </div>
+    </div>
+
+    <script>
+        // Afis renk gradyanlari ve baslangic verileri
+        const renkler = [
+            "linear-gradient(135deg, #e11d48, #881337)",
+            "linear-gradient(135deg, #2563eb, #1e3a8a)",
+            "linear-gradient(135deg, #ea580c, #7c2d12)",
+            "linear-gradient(135deg, #059669, #064e3b)",
+            "linear-gradient(135deg, #7c3aed, #3b0764)",
+            "linear-gradient(135deg, #0891b2, #164e63)"
+        ];
+
+        const baslangicFilmler = [
+            { id: 1, filmAdi: "Gupi ve Gülmeyen Kral", tur: "ANİMASYON", sehir: "İstanbul", fiyat: 180, sure: "98 dk", puan: "4,4", kampanya: false },
+            { id: 2, filmAdi: "Odyssey", tur: "SİNEMA", sehir: "Ankara", fiyat: 320, sure: "154 dk", puan: "4,8", kampanya: true },
+            { id: 3, filmAdi: "Buruk Noel", tur: "SİNEMA", sehir: "İzmir", fiyat: 220, sure: "121 dk", puan: "4,5", kampanya: true },
+            { id: 4, filmAdi: "Medeni Haller", tur: "ÖZEL GÖSTERİM", sehir: "Zonguldak", fiyat: 210, sure: "112 dk", puan: "4,6", kampanya: false },
+            { id: 5, filmAdi: "Oyuncak Hikayesi 5", tur: "ANİMASYON", sehir: "Ereğli", fiyat: 230, sure: "104 dk", puan: "4,7", kampanya: true },
+            { id: 6, filmAdi: "Kıyıdaki Fısıltı", tur: "ÖZEL GÖSTERİM", sehir: "Bursa", fiyat: 240, sure: "118 dk", puan: "4,6", kampanya: true },
+            { id: 7, filmAdi: "Son Şifre", tur: "SİNEMA", sehir: "Antalya", fiyat: 260, sure: "134 dk", puan: "4,8", kampanya: false },
+            { id: 8, filmAdi: "Gece Yarısı Kulübü", tur: "SİNEMA", sehir: "Zonguldak", fiyat: 200, sure: "108 dk", puan: "4,5", kampanya: true }
+        ];
+
+        // Uygulama durum dizileri
+        let filmler = [...baslangicFilmler];
+        let seanslar = [
+            { id: 101, filmId: 1, salon: "Salon 1", saat: "15:00" },
+            { id: 102, filmId: 2, salon: "Salon 2 - IMAX", saat: "18:30" },
+            { id: 103, filmId: 3, salon: "Salon 3", saat: "20:45" },
+            { id: 104, filmId: 4, salon: "Salon 1", saat: "17:15" },
+            { id: 105, filmId: 5, salon: "Salon 2", saat: "14:30" },
+            { id: 106, filmId: 6, salon: "Salon 1", saat: "19:30" },
+            { id: 107, filmId: 7, salon: "Salon 3 - Gold", saat: "21:15" },
+            { id: 108, filmId: 8, salon: "Salon 2", saat: "20:00" }
+        ];
+        let biletler = [];
+
+        const koltuklar = ["A1","A2","A3","A4","A5","A6","B1","B2","B3","B4","B5","B6","C1","C2","C3","C4","C5","C6"];
+        let aktifEtiket = "tumu";
+        let aktifFilm = null;
+        let seciliKoltuklar = [];
+
+        // Ust ve alt sehir secim kutularini esitler
+        function sehirSenkronla(val) {
+            document.getElementById("sehirSec").value = val;
+            document.getElementById("altSehirSec").value = val;
+            filtreUygula();
+        }
+
+        function etiketSec(btn, tip) {
+            document.querySelectorAll(".chip").forEach(c => c.classList.remove("aktif"));
+            btn.classList.add("aktif");
+            aktifEtiket = tip;
+            filtreUygula();
+        }
+
+        function filtreSifirla() {
+            document.getElementById("sehirSec").value = "";
+            document.getElementById("altSehirSec").value = "";
+            document.getElementById("turSec").value = "";
+            document.getElementById("salonSec").value = "";
+            document.getElementById("aramaInput").value = "";
+            aktifEtiket = "tumu";
+            document.querySelectorAll(".chip").forEach((c, i) => c.classList.toggle("aktif", i === 0));
+            filtreUygula();
+        }
+
+        function salonlariGuncelle() {
+            const sec = document.getElementById("salonSec");
+            const onceki = sec.value;
+            const liste = [...new Set(seanslar.map(s => s.salon))];
+            sec.innerHTML = '<option value="">Tüm Salonlar</option>' + liste.map(s => `<option value="${s}">${s}</option>`).join("");
+            if (liste.includes(onceki)) sec.value = onceki;
+        }
+
+        // Secili kriterlere gore filmleri filtreler ve ekrana basar
+        function filtreUygula() {
+            salonlariGuncelle();
+            const sehir = document.getElementById("sehirSec").value;
+            const tur = document.getElementById("turSec").value;
+            const salon = document.getElementById("salonSec").value;
+            const arama = document.getElementById("aramaInput").value.trim().toLowerCase();
+
+            const sonuc = filmler.filter(f => {
+                if (sehir && f.sehir !== sehir) return false;
+                if (tur && f.tur !== tur) return false;
+                if (arama && !f.filmAdi.toLowerCase().includes(arama) && !f.sehir.toLowerCase().includes(arama)) return false;
+                if (aktifEtiket === "kampanya" && !f.kampanya) return false;
+
+                const fSeans = seanslar.filter(s => s.filmId === f.id);
+                if (aktifEtiket === "seansli" && fSeans.length === 0) return false;
+                if (salon && !fSeans.some(s => s.salon === salon)) return false;
+                return true;
+            });
+
+            document.getElementById("durumRozet").textContent = `${sonuc.length} Film Gösteriliyor`;
+            const grid = document.getElementById("filmGrid");
+
+            if (!sonuc.length) {
+                grid.innerHTML = `<p style="grid-column:1/-1; color:#6b7280;">Filtreye uygun film bulunamadı.</p>`;
+                return;
+            }
+
+            grid.innerHTML = sonuc.map((f, i) => {
+                const fSeans = seanslar.filter(s => s.filmId === f.id);
+                const bg = renkler[i % renkler.length];
+                return `
+                    <article class="film-kart">
+                        <div class="afis" style="background:${bg}">
+                            <div class="afis-ust">
+                                <span class="afis-tur">${f.tur}</span>
+                                ${f.kampanya ? '<span class="afis-firsat">KAMPANYA</span>' : ''}
+                            </div>
+                            <div class="afis-ad">${f.filmAdi}</div>
+                            <div class="afis-alt">
+                                <span>★ ${f.puan}</span>
+                                <span>${f.sure}</span>
+                            </div>
+                        </div>
+                        <div class="kart-govde">
+                            <div class="kart-sehir">📍 ${f.sehir} • ${fSeans.length} Seans</div>
+                            <div class="kart-baslik">${f.filmAdi}</div>
+                            <div class="kart-alt">
+                                <span class="fiyat">₺${f.fiyat}</span>
+                                <button type="button" class="bilet-al-btn" onclick="biletAc(${f.id})">Bilet Al</button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        // Bilet kesme modalini acar ve seanslari doldurur
+        function biletAc(filmId) {
+            aktifFilm = filmler.find(f => f.id === filmId);
+            if (!aktifFilm) return;
+
+            seciliKoltuklar = [];
+            document.getElementById("biletModalBaslik").textContent = `${aktifFilm.filmAdi} — Bilet Kes`;
+            document.getElementById("biletMesaj").textContent = "";
+            document.getElementById("fisAlani").innerHTML = "";
+
+            const fSeans = seanslar.filter(s => s.filmId === filmId);
+            const sSec = document.getElementById("seansSec");
+            sSec.innerHTML = fSeans.length
+                ? fSeans.map(s => `<option value="${s.id}">${s.salon} — ${s.saat}</option>`).join("")
+                : `<option value="">Seans yok</option>`;
+
+            document.getElementById("biletModal").classList.add("acik");
+            koltuklariCiz();
+        }
+
+        function koltuklariCiz() {
+            const seansId = Number(document.getElementById("seansSec").value);
+            seciliKoltuklar = [];
+            ozetGuncelle();
+
+            const dolu = biletler.filter(b => b.seansId === seansId).map(b => b.koltukNo);
+            document.getElementById("koltukGrid").innerHTML = koltuklar.map(k => {
+                const isDolu = dolu.includes(k);
+                return `<div class="koltuk ${isDolu ? "dolu" : ""}" onclick="${isDolu ? "" : `koltukTikla(this, '${k}')`}">${k}</div>`;
+            }).join("");
+        }
+
+        function koltukTikla(el, kod) {
+            const idx = seciliKoltuklar.indexOf(kod);
+            if (idx > -1) {
+                seciliKoltuklar.splice(idx, 1);
+                el.classList.remove("secili");
+            } else {
+                seciliKoltuklar.push(kod);
+                el.classList.add("secili");
+            }
+            ozetGuncelle();
+        }
+
+        function ozetGuncelle() {
+            const fiyat = aktifFilm ? aktifFilm.fiyat : 0;
+            document.getElementById("seciliKoltukYazi").textContent = seciliKoltuklar.length ? seciliKoltuklar.join(", ") : "-";
+            document.getElementById("toplamTutarYazi").textContent = `₺${seciliKoltuklar.length * fiyat}`;
+        }
+
+        // Secilen koltuklar icin bilet kaydi olusturur ve fis gosterir
+        function biletOnayla() {
+            const mesaj = document.getElementById("biletMesaj");
+            const seansId = Number(document.getElementById("seansSec").value);
+            const seansMetin = document.getElementById("seansSec").selectedOptions[0]?.text || "-";
+            const izleyici = document.getElementById("izleyiciInput").value.trim();
+
+            if (!seansId || !seciliKoltuklar.length || !izleyici) {
+                mesaj.style.color = "#b91c1c";
+                mesaj.textContent = "Seans, en az bir koltuk ve ad soyad girin.";
+                return;
+            }
+
+            const tutar = seciliKoltuklar.length * aktifFilm.fiyat;
+            seciliKoltuklar.forEach(k => {
+                biletler.push({
+                    id: Date.now() + Math.random(),
+                    seansId,
+                    filmAdi: aktifFilm.filmAdi,
+                    sehir: aktifFilm.sehir,
+                    seansMetin,
+                    koltukNo: k,
+                    izleyici,
+                    fiyat: aktifFilm.fiyat
+                });
+            });
+
+            document.getElementById("biletSayac").textContent = biletler.length;
+            mesaj.style.color = "#15803d";
+            mesaj.textContent = `Bilet kesildi (${seciliKoltuklar.join(", ")}) • Toplam ₺${tutar}`;
+            document.getElementById("fisAlani").innerHTML = `
+                <div class="fis">
+                    <strong>🎟 KADRIX BİLET FİŞİ</strong><br/>
+                    Film: <strong>${aktifFilm.filmAdi}</strong> (${aktifFilm.sehir})<br/>
+                    Seans: ${seansMetin}<br/>
+                    İzleyici: <strong>${izleyici}</strong><br/>
+                    Koltuklar: <strong>${seciliKoltuklar.join(", ")}</strong> • Tutar: <strong>₺${tutar}</strong>
+                </div>
+            `;
+            koltuklariCiz();
+        }
+
+        function biletlerAc() {
+            const alan = document.getElementById("biletListeAlani");
+            alan.innerHTML = biletler.length
+                ? biletler.map(b => `
+                    <div class="bilet-satir">
+                        <div>
+                            <strong>${b.izleyici}</strong> — ${b.filmAdi} (${b.sehir})<br/>
+                            <span style="font-size:12px; color:#6b7280;">${b.seansMetin} | Koltuk: <strong>${b.koltukNo}</strong> | ₺${b.fiyat}</span>
+                        </div>
+                        <button type="button" class="iptal-btn" onclick="biletIptal(${b.id})">İptal</button>
+                    </div>
+                `).join("")
+                : `<p style="color:#6b7280; font-size:13px;">Henüz kesilmiş bilet yok.</p>`;
+            document.getElementById("listeModal").classList.add("acik");
+        }
+
+        function biletIptal(id) {
+            biletler = biletler.filter(b => b.id !== id);
+            document.getElementById("biletSayac").textContent = biletler.length;
+            biletlerAc();
+        }
+
+        function yonetimAc() {
+            document.getElementById("yonetimMesaj").textContent = "";
+            document.getElementById("ekleSeansFilm").innerHTML = filmler.map(f => `<option value="${f.id}">${f.filmAdi}</option>`).join("");
+            document.getElementById("yonetimModal").classList.add("acik");
+        }
+
+        // Yeni film ve varsayilan ilk seansi ekler
+        function yeniFilmEkle() {
+            const ad = document.getElementById("ekleFilmAd").value.trim();
+            const tur = document.getElementById("ekleFilmTur").value;
+            const sehir = document.getElementById("ekleFilmSehir").value;
+            const fiyat = Number(document.getElementById("ekleFilmFiyat").value) || 220;
+            const mesaj = document.getElementById("yonetimMesaj");
+
+            if (!ad) {
+                mesaj.style.color = "#b91c1c";
+                mesaj.textContent = "Film adı yazmalısın.";
+                return;
+            }
+
+            const yeniId = Date.now();
+            filmler.unshift({ id: yeniId, filmAdi: ad, tur, sehir, fiyat, sure: "120 dk", puan: "4,9", kampanya: true });
+            seanslar.push({ id: yeniId + 1, filmId: yeniId, salon: "Salon 1", saat: "21:00" });
+            document.getElementById("ekleFilmAd").value = "";
+            mesaj.style.color = "#15803d";
+            mesaj.textContent = `"${ad}" eklendi!`;
+            filtreUygula();
+        }
+
+        function yeniSeansEkle() {
+            const filmId = Number(document.getElementById("ekleSeansFilm").value);
+            const salon = document.getElementById("ekleSeansSalon").value.trim() || "Salon 1";
+            const saat = document.getElementById("ekleSeansSaat").value.trim() || "20:00";
+            seanslar.push({ id: Date.now(), filmId, salon, saat });
+            document.getElementById("yonetimMesaj").style.color = "#15803d";
+            document.getElementById("yonetimMesaj").textContent = "Yeni seans eklendi!";
+            filtreUygula();
+        }
+
+        function modalKapat(id) {
+            document.getElementById(id).classList.remove("acik");
+        }
+
+        // Ilk acilista filmleri listeler
+        filtreUygula();
+    </script>
+</body>
+</html>
