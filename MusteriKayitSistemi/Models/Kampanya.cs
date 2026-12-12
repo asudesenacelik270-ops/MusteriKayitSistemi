@@ -1,18 +1,9 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-
-namespace MusteriKayitSistemi.Models
+﻿namespace MusteriKayitSistemi.Models
 {
     public class Kampanya
     {
         public int Id { get; set; }
-
-        [MaxLength(100)]
-        public string KampanyaAdi { get; set; } = string.Empty;
-
-        [Column(TypeName = "decimal(5,2)")]
+        public string Ad { get; set; } = string.Empty;
         public decimal IndirimOrani { get; set; }
-
-        public bool AktifMi { get; set; } = true;
     }
 }

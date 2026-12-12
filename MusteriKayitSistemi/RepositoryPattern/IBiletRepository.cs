@@ -4,7 +4,7 @@ using MusteriKayitSistemi.Models;
 
 namespace MusteriKayitSistemi.Repositories
 {
-    public interface IBiletRepository
+    public interface IBiletRepository : IRepository<Bilet>
     {
         Task<List<string>> GetDoluKoltuklarAsync(int seansId);
         Task<bool> KoltukDoluMuAsync(int seansId, string koltukNo);

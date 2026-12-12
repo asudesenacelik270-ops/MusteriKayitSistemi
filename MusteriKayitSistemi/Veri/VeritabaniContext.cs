@@ -28,9 +28,17 @@ namespace MusteriKayitSistemi.Veri
                 .Property(o => o.Tutar)
                 .HasColumnType("decimal(18,2)");
 
-            modelBuilder.Entity<Etkinlik>()
-                .Property(e => e.BiletFiyati)
+            modelBuilder.Entity<Seans>()
+                .Property(s => s.Ucret)
                 .HasColumnType("decimal(18,2)");
+
+            modelBuilder.Entity<Bilet>()
+                .Property(b => b.Fiyat)
+                .HasColumnType("decimal(18,2)");
+
+            modelBuilder.Entity<Kampanya>()
+                .Property(k => k.IndirimOrani)
+                .HasColumnType("decimal(5,2)");
         }
     }
 }

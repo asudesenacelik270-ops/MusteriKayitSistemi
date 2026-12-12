@@ -14,6 +14,7 @@ var connectionString = builder.Configuration.GetConnectionString("BaglantiCumles
 builder.Services.AddDbContext<VeritabaniContext>(options =>
     options.UseSqlServer(connectionString));
 
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IBiletRepository, BiletRepository>();
 
 var app = builder.Build();

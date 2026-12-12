@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
@@ -28,10 +27,8 @@ namespace MusteriKayitSistemi.Controllers
                 .Select(o => new OdemeListeleDto
                 {
                     Id = o.Id,
-                    BiletId = o.BiletId,
+                    MusteriId = o.MusteriId,
                     Tutar = o.Tutar,
-                    OdemeYontemi = o.OdemeYontemi,
-                    Durum = o.Durum,
                     OdemeTarihi = o.OdemeTarihi
                 })
                 .ToListAsync();
@@ -47,10 +44,8 @@ namespace MusteriKayitSistemi.Controllers
                 .Select(o => new OdemeListeleDto
                 {
                     Id = o.Id,
-                    BiletId = o.BiletId,
+                    MusteriId = o.MusteriId,
                     Tutar = o.Tutar,
-                    OdemeYontemi = o.OdemeYontemi,
-                    Durum = o.Durum,
                     OdemeTarihi = o.OdemeTarihi
                 })
                 .FirstOrDefaultAsync();
@@ -76,20 +71,10 @@ namespace MusteriKayitSistemi.Controllers
                 return BadRequest(new { mesaj = "URL'deki id ile gönderilen ödeme Id eşleşmiyor." });
             }
 
-            var biletVarMi = await _context.Biletler.AnyAsync(b => b.Id == dto.BiletId);
-            if (!biletVarMi)
+            var musteriVarMi = await _context.Musteriler.AnyAsync(m => m.Id == dto.MusteriId);
+            if (!musteriVarMi)
             {
-                return BadRequest(new { mesaj = "Geçerli bir BiletId girilmelidir." });
-            }
-
-            if (dto.Tutar <= 0)
-            {
-                return BadRequest(new { mesaj = "Ödeme tutarı sıfırdan büyük olmalıdır." });
-            }
-
-            if (string.IsNullOrWhiteSpace(dto.OdemeYontemi))
-            {
-                return BadRequest(new { mesaj = "Ödeme yöntemi boş bırakılamaz." });
+                return BadRequest(new { mesaj = "Geçerli bir MusteriId girilmelidir." });
             }
 
             var mevcutOdeme = await _context.Odemeler.FindAsync(id);
@@ -98,13 +83,9 @@ namespace MusteriKayitSistemi.Controllers
                 return NotFound(new { mesaj = "Ödeme bulunamadı." });
             }
 
-            mevcutOdeme.BiletId = dto.BiletId;
+            mevcutOdeme.MusteriId = dto.MusteriId;
             mevcutOdeme.Tutar = dto.Tutar;
-            mevcutOdeme.OdemeYontemi = dto.OdemeYontemi.Trim();
-            mevcutOdeme.Durum = string.IsNullOrWhiteSpace(dto.Durum) ? "Beklemede" : dto.Durum.Trim();
-            mevcutOdeme.OdemeTarihi = dto.OdemeTarihi == null || dto.OdemeTarihi == default
-                ? mevcutOdeme.OdemeTarihi
-                : dto.OdemeTarihi.Value;
+            mevcutOdeme.OdemeTarihi = dto.OdemeTarihi;
 
             try
             {
@@ -131,31 +112,17 @@ namespace MusteriKayitSistemi.Controllers
                 return BadRequest(new { mesaj = "Geçerli ödeme verisi gönderilmelidir." });
             }
 
-            var biletVarMi = await _context.Biletler.AnyAsync(b => b.Id == dto.BiletId);
-            if (!biletVarMi)
+            var musteriVarMi = await _context.Musteriler.AnyAsync(m => m.Id == dto.MusteriId);
+            if (!musteriVarMi)
             {
-                return BadRequest(new { mesaj = "Geçerli bir BiletId girilmelidir." });
-            }
-
-            if (dto.Tutar <= 0)
-            {
-                return BadRequest(new { mesaj = "Ödeme tutarı sıfırdan büyük olmalıdır." });
-            }
-
-            if (string.IsNullOrWhiteSpace(dto.OdemeYontemi))
-            {
-                return BadRequest(new { mesaj = "Ödeme yöntemi boş bırakılamaz." });
+                return BadRequest(new { mesaj = "Geçerli bir MusteriId girilmelidir." });
             }
 
             var yeniOdeme = new Odeme
             {
-                BiletId = dto.BiletId,
+                MusteriId = dto.MusteriId,
                 Tutar = dto.Tutar,
-                OdemeYontemi = dto.OdemeYontemi.Trim(),
-                Durum = string.IsNullOrWhiteSpace(dto.Durum) ? "Beklemede" : dto.Durum.Trim(),
-                OdemeTarihi = dto.OdemeTarihi == null || dto.OdemeTarihi == default
-                    ? DateTime.UtcNow
-                    : dto.OdemeTarihi.Value
+                OdemeTarihi = dto.OdemeTarihi
             };
 
             _context.Odemeler.Add(yeniOdeme);
@@ -164,10 +131,8 @@ namespace MusteriKayitSistemi.Controllers
             var sonuc = new OdemeListeleDto
             {
                 Id = yeniOdeme.Id,
-                BiletId = yeniOdeme.BiletId,
+                MusteriId = yeniOdeme.MusteriId,
                 Tutar = yeniOdeme.Tutar,
-                OdemeYontemi = yeniOdeme.OdemeYontemi,
-                Durum = yeniOdeme.Durum,
                 OdemeTarihi = yeniOdeme.OdemeTarihi
             };
 

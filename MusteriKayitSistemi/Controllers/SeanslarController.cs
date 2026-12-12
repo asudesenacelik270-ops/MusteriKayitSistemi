@@ -1,4 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MusteriKayitSistemi.DTOs;
 using MusteriKayitSistemi.Models;
@@ -18,18 +21,16 @@ namespace MusteriKayitSistemi.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> TumunuGetir()
+        public async Task<ActionResult<IEnumerable<SeansListeleDto>>> GetSeanslar()
         {
             var liste = await _context.Seanslar
-                .Include(s => s.Film)
                 .Select(s => new SeansListeleDto
                 {
                     Id = s.Id,
                     FilmId = s.FilmId,
-                    FilmAdi = s.Film != null ? s.Film.FilmAdi : "",
-                    SalonAdi = s.SalonAdi,
+                    SalonId = s.SalonId,
                     TarihSaat = s.TarihSaat,
-                    BiletFiyati = s.BiletFiyati
+                    Ucret = s.Ucret
                 })
                 .ToListAsync();
 
@@ -37,42 +38,58 @@ namespace MusteriKayitSistemi.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> IdIleGetir(int id)
+        public async Task<ActionResult<SeansListeleDto>> GetSeans(int id)
         {
             var seans = await _context.Seanslar
-                .Include(s => s.Film)
                 .Where(s => s.Id == id)
                 .Select(s => new SeansListeleDto
                 {
                     Id = s.Id,
                     FilmId = s.FilmId,
-                    FilmAdi = s.Film != null ? s.Film.FilmAdi : "",
-                    SalonAdi = s.SalonAdi,
+                    SalonId = s.SalonId,
                     TarihSaat = s.TarihSaat,
-                    BiletFiyati = s.BiletFiyati
+                    Ucret = s.Ucret
                 })
                 .FirstOrDefaultAsync();
 
             if (seans == null)
+            {
                 return NotFound(new { mesaj = "Seans bulunamadı." });
+            }
 
             return Ok(seans);
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Guncelle(int id, [FromBody] Seans seans)
+        public async Task<IActionResult> PutSeans(int id, [FromBody] SeansGuncelleDto dto)
         {
-            if (seans == null)
+            if (dto == null)
+            {
                 return BadRequest(new { mesaj = "Geçerli seans verisi gönderilmelidir." });
+            }
 
-            if (id != seans.Id)
+            if (id != dto.Id)
+            {
                 return BadRequest(new { mesaj = "URL'deki id ile gönderilen seans Id eşleşmiyor." });
+            }
 
-            var filmVarMi = await _context.Filmler.AnyAsync(f => f.Id == seans.FilmId);
-            if (!filmVarMi)
-                return BadRequest(new { mesaj = "Geçerli bir FilmId girilmelidir." });
+            var filmVarMi = await _context.Filmler.AnyAsync(f => f.Id == dto.FilmId);
+            var salonVarMi = await _context.Salonlar.AnyAsync(s => s.Id == dto.SalonId);
+            if (!filmVarMi || !salonVarMi)
+            {
+                return BadRequest(new { mesaj = "Geçerli bir FilmId ve SalonId girilmelidir." });
+            }
 
-            _context.Entry(seans).State = EntityState.Modified;
+            var mevcutSeans = await _context.Seanslar.FindAsync(id);
+            if (mevcutSeans == null)
+            {
+                return NotFound(new { mesaj = "Seans bulunamadı." });
+            }
+
+            mevcutSeans.FilmId = dto.FilmId;
+            mevcutSeans.SalonId = dto.SalonId;
+            mevcutSeans.TarihSaat = dto.TarihSaat;
+            mevcutSeans.Ucret = dto.Ucret;
 
             try
             {
@@ -82,8 +99,9 @@ namespace MusteriKayitSistemi.Controllers
             {
                 var seansVarMi = await _context.Seanslar.AnyAsync(s => s.Id == id);
                 if (!seansVarMi)
+                {
                     return NotFound(new { mesaj = "Seans bulunamadı." });
-
+                }
                 throw;
             }
 
@@ -91,58 +109,56 @@ namespace MusteriKayitSistemi.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Ekle([FromBody] SeansOlusturDto dto)
+        public async Task<ActionResult<SeansListeleDto>> PostSeans([FromBody] SeansOlusturDto dto)
         {
             if (dto == null)
+            {
                 return BadRequest(new { mesaj = "Geçerli seans verisi gönderilmelidir." });
-
-            if (string.IsNullOrWhiteSpace(dto.SalonAdi))
-                return BadRequest(new { mesaj = "Salon adı boş bırakılamaz." });
+            }
 
             var filmVarMi = await _context.Filmler.AnyAsync(f => f.Id == dto.FilmId);
-            if (!filmVarMi)
-                return BadRequest(new { mesaj = "Geçerli bir FilmId girilmelidir." });
+            var salonVarMi = await _context.Salonlar.AnyAsync(s => s.Id == dto.SalonId);
+            if (!filmVarMi || !salonVarMi)
+            {
+                return BadRequest(new { mesaj = "Geçerli bir FilmId ve SalonId girilmelidir." });
+            }
 
             var yeniSeans = new Seans
             {
                 FilmId = dto.FilmId,
-                SalonAdi = dto.SalonAdi.Trim(),
+                SalonId = dto.SalonId,
                 TarihSaat = dto.TarihSaat,
-                BiletFiyati = dto.BiletFiyati
+                Ucret = dto.Ucret
             };
 
-            await _context.Seanslar.AddAsync(yeniSeans);
+            _context.Seanslar.Add(yeniSeans);
             await _context.SaveChangesAsync();
-
-            var filmAdi = await _context.Filmler
-                .Where(f => f.Id == yeniSeans.FilmId)
-                .Select(f => f.FilmAdi)
-                .FirstOrDefaultAsync() ?? "";
 
             var sonuc = new SeansListeleDto
             {
                 Id = yeniSeans.Id,
                 FilmId = yeniSeans.FilmId,
-                FilmAdi = filmAdi,
-                SalonAdi = yeniSeans.SalonAdi,
+                SalonId = yeniSeans.SalonId,
                 TarihSaat = yeniSeans.TarihSaat,
-                BiletFiyati = yeniSeans.BiletFiyati
+                Ucret = yeniSeans.Ucret
             };
 
-            return Ok(sonuc);
+            return CreatedAtAction(nameof(GetSeans), new { id = yeniSeans.Id }, sonuc);
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Sil(int id)
+        public async Task<IActionResult> DeleteSeans(int id)
         {
             var seans = await _context.Seanslar.FindAsync(id);
             if (seans == null)
+            {
                 return NotFound(new { mesaj = "Seans bulunamadı." });
+            }
 
             _context.Seanslar.Remove(seans);
             await _context.SaveChangesAsync();
 
-            return Ok(new { mesaj = "Seans silindi." });
+            return NoContent();
         }
     }
 }

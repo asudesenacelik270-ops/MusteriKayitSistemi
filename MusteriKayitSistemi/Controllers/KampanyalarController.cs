@@ -27,9 +27,8 @@ namespace MusteriKayitSistemi.Controllers
                 .Select(k => new KampanyaListeleDto
                 {
                     Id = k.Id,
-                    KampanyaAdi = k.KampanyaAdi,
-                    IndirimOrani = k.IndirimOrani,
-                    AktifMi = k.AktifMi
+                    Ad = k.Ad,
+                    IndirimOrani = k.IndirimOrani
                 })
                 .ToListAsync();
 
@@ -44,9 +43,8 @@ namespace MusteriKayitSistemi.Controllers
                 .Select(k => new KampanyaListeleDto
                 {
                     Id = k.Id,
-                    KampanyaAdi = k.KampanyaAdi,
-                    IndirimOrani = k.IndirimOrani,
-                    AktifMi = k.AktifMi
+                    Ad = k.Ad,
+                    IndirimOrani = k.IndirimOrani
                 })
                 .FirstOrDefaultAsync();
 
@@ -71,7 +69,7 @@ namespace MusteriKayitSistemi.Controllers
                 return BadRequest(new { mesaj = "URL'deki id ile gönderilen kampanya Id eşleşmiyor." });
             }
 
-            if (string.IsNullOrWhiteSpace(dto.KampanyaAdi))
+            if (string.IsNullOrWhiteSpace(dto.Ad))
             {
                 return BadRequest(new { mesaj = "Kampanya adı boş bırakılamaz." });
             }
@@ -82,9 +80,8 @@ namespace MusteriKayitSistemi.Controllers
                 return NotFound(new { mesaj = "Kampanya bulunamadı." });
             }
 
-            mevcutKampanya.KampanyaAdi = dto.KampanyaAdi.Trim();
+            mevcutKampanya.Ad = dto.Ad.Trim();
             mevcutKampanya.IndirimOrani = dto.IndirimOrani;
-            mevcutKampanya.AktifMi = dto.AktifMi;
 
             try
             {
@@ -111,16 +108,15 @@ namespace MusteriKayitSistemi.Controllers
                 return BadRequest(new { mesaj = "Geçerli kampanya verisi gönderilmelidir." });
             }
 
-            if (string.IsNullOrWhiteSpace(dto.KampanyaAdi))
+            if (string.IsNullOrWhiteSpace(dto.Ad))
             {
                 return BadRequest(new { mesaj = "Kampanya adı boş bırakılamaz." });
             }
 
             var yeniKampanya = new Kampanya
             {
-                KampanyaAdi = dto.KampanyaAdi.Trim(),
-                IndirimOrani = dto.IndirimOrani,
-                AktifMi = dto.AktifMi
+                Ad = dto.Ad.Trim(),
+                IndirimOrani = dto.IndirimOrani
             };
 
             _context.Kampanyalar.Add(yeniKampanya);
@@ -129,9 +125,8 @@ namespace MusteriKayitSistemi.Controllers
             var sonuc = new KampanyaListeleDto
             {
                 Id = yeniKampanya.Id,
-                KampanyaAdi = yeniKampanya.KampanyaAdi,
-                IndirimOrani = yeniKampanya.IndirimOrani,
-                AktifMi = yeniKampanya.AktifMi
+                Ad = yeniKampanya.Ad,
+                IndirimOrani = yeniKampanya.IndirimOrani
             };
 
             return CreatedAtAction(nameof(GetKampanya), new { id = yeniKampanya.Id }, sonuc);

@@ -27,10 +27,8 @@ namespace MusteriKayitSistemi.Controllers
                 .Select(k => new KullaniciListeleDto
                 {
                     Id = k.Id,
-                    AdSoyad = k.AdSoyad,
-                    Eposta = k.Eposta,
-                    Rol = k.Rol,
-                    AktifMi = k.AktifMi
+                    KullaniciAdi = k.KullaniciAdi,
+                    Email = k.Email
                 })
                 .ToListAsync();
 
@@ -45,10 +43,8 @@ namespace MusteriKayitSistemi.Controllers
                 .Select(k => new KullaniciListeleDto
                 {
                     Id = k.Id,
-                    AdSoyad = k.AdSoyad,
-                    Eposta = k.Eposta,
-                    Rol = k.Rol,
-                    AktifMi = k.AktifMi
+                    KullaniciAdi = k.KullaniciAdi,
+                    Email = k.Email
                 })
                 .FirstOrDefaultAsync();
 
@@ -73,9 +69,9 @@ namespace MusteriKayitSistemi.Controllers
                 return BadRequest(new { mesaj = "URL'deki id ile gönderilen kullanıcı Id eşleşmiyor." });
             }
 
-            if (string.IsNullOrWhiteSpace(dto.AdSoyad) || string.IsNullOrWhiteSpace(dto.Eposta))
+            if (string.IsNullOrWhiteSpace(dto.KullaniciAdi) || string.IsNullOrWhiteSpace(dto.Email))
             {
-                return BadRequest(new { mesaj = "AdSoyad ve Eposta alanları boş bırakılamaz." });
+                return BadRequest(new { mesaj = "Kullanıcı adı ve e-posta boş bırakılamaz." });
             }
 
             var mevcutKullanici = await _context.Kullanicilar.FindAsync(id);
@@ -84,15 +80,8 @@ namespace MusteriKayitSistemi.Controllers
                 return NotFound(new { mesaj = "Kullanıcı bulunamadı." });
             }
 
-            mevcutKullanici.AdSoyad = dto.AdSoyad.Trim();
-            mevcutKullanici.Eposta = dto.Eposta.Trim();
-            mevcutKullanici.Rol = string.IsNullOrWhiteSpace(dto.Rol) ? "Personel" : dto.Rol.Trim();
-            mevcutKullanici.AktifMi = dto.AktifMi;
-
-            if (!string.IsNullOrWhiteSpace(dto.Sifre))
-            {
-                mevcutKullanici.Sifre = dto.Sifre.Trim();
-            }
+            mevcutKullanici.KullaniciAdi = dto.KullaniciAdi.Trim();
+            mevcutKullanici.Email = dto.Email.Trim();
 
             try
             {
@@ -119,18 +108,16 @@ namespace MusteriKayitSistemi.Controllers
                 return BadRequest(new { mesaj = "Geçerli kullanıcı verisi gönderilmelidir." });
             }
 
-            if (string.IsNullOrWhiteSpace(dto.AdSoyad) || string.IsNullOrWhiteSpace(dto.Eposta) || string.IsNullOrWhiteSpace(dto.Sifre))
+            if (string.IsNullOrWhiteSpace(dto.KullaniciAdi) || string.IsNullOrWhiteSpace(dto.Email) || string.IsNullOrWhiteSpace(dto.Sifre))
             {
-                return BadRequest(new { mesaj = "AdSoyad, Eposta ve Sifre alanları boş bırakılamaz." });
+                return BadRequest(new { mesaj = "Kullanıcı adı, e-posta ve şifre zorunludur." });
             }
 
             var yeniKullanici = new Kullanici
             {
-                AdSoyad = dto.AdSoyad.Trim(),
-                Eposta = dto.Eposta.Trim(),
-                Sifre = dto.Sifre.Trim(),
-                Rol = string.IsNullOrWhiteSpace(dto.Rol) ? "Personel" : dto.Rol.Trim(),
-                AktifMi = dto.AktifMi
+                KullaniciAdi = dto.KullaniciAdi.Trim(),
+                Email = dto.Email.Trim(),
+                Sifre = dto.Sifre
             };
 
             _context.Kullanicilar.Add(yeniKullanici);
@@ -139,10 +126,8 @@ namespace MusteriKayitSistemi.Controllers
             var sonuc = new KullaniciListeleDto
             {
                 Id = yeniKullanici.Id,
-                AdSoyad = yeniKullanici.AdSoyad,
-                Eposta = yeniKullanici.Eposta,
-                Rol = yeniKullanici.Rol,
-                AktifMi = yeniKullanici.AktifMi
+                KullaniciAdi = yeniKullanici.KullaniciAdi,
+                Email = yeniKullanici.Email
             };
 
             return CreatedAtAction(nameof(GetKullanici), new { id = yeniKullanici.Id }, sonuc);

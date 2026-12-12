@@ -1,4 +1,6 @@
-﻿using System.Linq;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -20,19 +22,14 @@ namespace MusteriKayitSistemi.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> TumunuGetir()
+        public async Task<ActionResult<IEnumerable<EtkinlikListeleDto>>> GetEtkinlikler()
         {
             var liste = await _context.Etkinlikler
-                .AsNoTracking()
                 .Select(e => new EtkinlikListeleDto
                 {
                     Id = e.Id,
-                    EtkinlikAdi = e.EtkinlikAdi,
-                    Tur = e.Tur,
-                    Aciklama = e.Aciklama,
-                    TarihSaat = e.TarihSaat,
-                    Konum = e.Konum,
-                    BiletFiyati = e.BiletFiyati
+                    Ad = e.Ad,
+                    Tarih = e.Tarih
                 })
                 .ToListAsync();
 
@@ -40,54 +37,52 @@ namespace MusteriKayitSistemi.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> IdIleGetir(int id)
+        public async Task<ActionResult<EtkinlikListeleDto>> GetEtkinlik(int id)
         {
             var etkinlik = await _context.Etkinlikler
-                .AsNoTracking()
                 .Where(e => e.Id == id)
                 .Select(e => new EtkinlikListeleDto
                 {
                     Id = e.Id,
-                    EtkinlikAdi = e.EtkinlikAdi,
-                    Tur = e.Tur,
-                    Aciklama = e.Aciklama,
-                    TarihSaat = e.TarihSaat,
-                    Konum = e.Konum,
-                    BiletFiyati = e.BiletFiyati
+                    Ad = e.Ad,
+                    Tarih = e.Tarih
                 })
                 .FirstOrDefaultAsync();
 
             if (etkinlik == null)
+            {
                 return NotFound(new { mesaj = "Etkinlik bulunamadı." });
+            }
 
             return Ok(etkinlik);
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Guncelle(int id, [FromBody] EtkinlikGuncelleDto dto)
+        public async Task<IActionResult> PutEtkinlik(int id, [FromBody] EtkinlikGuncelleDto dto)
         {
             if (dto == null)
+            {
                 return BadRequest(new { mesaj = "Geçerli etkinlik verisi gönderilmelidir." });
+            }
 
             if (id != dto.Id)
+            {
                 return BadRequest(new { mesaj = "URL'deki id ile gönderilen etkinlik Id eşleşmiyor." });
+            }
 
-            if (string.IsNullOrWhiteSpace(dto.EtkinlikAdi))
+            if (string.IsNullOrWhiteSpace(dto.Ad))
+            {
                 return BadRequest(new { mesaj = "Etkinlik adı boş bırakılamaz." });
-
-            if (dto.BiletFiyati < 0)
-                return BadRequest(new { mesaj = "Bilet fiyatı negatif olamaz." });
+            }
 
             var mevcutEtkinlik = await _context.Etkinlikler.FindAsync(id);
             if (mevcutEtkinlik == null)
+            {
                 return NotFound(new { mesaj = "Etkinlik bulunamadı." });
+            }
 
-            mevcutEtkinlik.EtkinlikAdi = dto.EtkinlikAdi.Trim();
-            mevcutEtkinlik.Tur = dto.Tur?.Trim();
-            mevcutEtkinlik.Aciklama = dto.Aciklama?.Trim();
-            mevcutEtkinlik.TarihSaat = dto.TarihSaat;
-            mevcutEtkinlik.Konum = dto.Konum?.Trim();
-            mevcutEtkinlik.BiletFiyati = dto.BiletFiyati;
+            mevcutEtkinlik.Ad = dto.Ad.Trim();
+            mevcutEtkinlik.Tarih = dto.Tarih;
 
             try
             {
@@ -97,8 +92,9 @@ namespace MusteriKayitSistemi.Controllers
             {
                 var etkinlikVarMi = await _context.Etkinlikler.AnyAsync(e => e.Id == id);
                 if (!etkinlikVarMi)
+                {
                     return NotFound(new { mesaj = "Etkinlik bulunamadı." });
-
+                }
                 throw;
             }
 
@@ -106,55 +102,50 @@ namespace MusteriKayitSistemi.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Ekle([FromBody] EtkinlikOlusturDto dto)
+        public async Task<ActionResult<EtkinlikListeleDto>> PostEtkinlik([FromBody] EtkinlikOlusturDto dto)
         {
             if (dto == null)
+            {
                 return BadRequest(new { mesaj = "Geçerli etkinlik verisi gönderilmelidir." });
+            }
 
-            if (string.IsNullOrWhiteSpace(dto.EtkinlikAdi))
+            if (string.IsNullOrWhiteSpace(dto.Ad))
+            {
                 return BadRequest(new { mesaj = "Etkinlik adı boş bırakılamaz." });
-
-            if (dto.BiletFiyati < 0)
-                return BadRequest(new { mesaj = "Bilet fiyatı negatif olamaz." });
+            }
 
             var yeniEtkinlik = new Etkinlik
             {
-                EtkinlikAdi = dto.EtkinlikAdi.Trim(),
-                Tur = dto.Tur?.Trim(),
-                Aciklama = dto.Aciklama?.Trim(),
-                TarihSaat = dto.TarihSaat,
-                Konum = dto.Konum?.Trim(),
-                BiletFiyati = dto.BiletFiyati
+                Ad = dto.Ad.Trim(),
+                Tarih = dto.Tarih
             };
 
-            await _context.Etkinlikler.AddAsync(yeniEtkinlik);
+            _context.Etkinlikler.Add(yeniEtkinlik);
             await _context.SaveChangesAsync();
 
             var sonuc = new EtkinlikListeleDto
             {
                 Id = yeniEtkinlik.Id,
-                EtkinlikAdi = yeniEtkinlik.EtkinlikAdi,
-                Tur = yeniEtkinlik.Tur,
-                Aciklama = yeniEtkinlik.Aciklama,
-                TarihSaat = yeniEtkinlik.TarihSaat,
-                Konum = yeniEtkinlik.Konum,
-                BiletFiyati = yeniEtkinlik.BiletFiyati
+                Ad = yeniEtkinlik.Ad,
+                Tarih = yeniEtkinlik.Tarih
             };
 
-            return Ok(sonuc);
+            return CreatedAtAction(nameof(GetEtkinlik), new { id = yeniEtkinlik.Id }, sonuc);
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Sil(int id)
+        public async Task<IActionResult> DeleteEtkinlik(int id)
         {
             var etkinlik = await _context.Etkinlikler.FindAsync(id);
             if (etkinlik == null)
+            {
                 return NotFound(new { mesaj = "Etkinlik bulunamadı." });
+            }
 
             _context.Etkinlikler.Remove(etkinlik);
             await _context.SaveChangesAsync();
 
-            return Ok(new { mesaj = "Etkinlik silindi." });
+            return NoContent();
         }
     }
 }

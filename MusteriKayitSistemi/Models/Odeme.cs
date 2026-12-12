@@ -1,25 +1,14 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System;
 
 namespace MusteriKayitSistemi.Models
 {
     public class Odeme
     {
         public int Id { get; set; }
-
-        public int BiletId { get; set; }
-
-        [Column(TypeName = "decimal(18,2)")]
+        public int MusteriId { get; set; }
         public decimal Tutar { get; set; }
+        public DateTime OdemeTarihi { get; set; }
 
-        [MaxLength(50)]
-        public string OdemeYontemi { get; set; } = string.Empty;
-
-        [MaxLength(50)]
-        public string Durum { get; set; } = "Beklemede";
-
-        public DateTime OdemeTarihi { get; set; } = DateTime.UtcNow;
-
-        public Bilet? Bilet { get; set; }
+        public Musteri? Musteri { get; set; }
     }
 }

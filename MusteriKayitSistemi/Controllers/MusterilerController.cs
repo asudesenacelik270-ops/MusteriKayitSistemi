@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -20,17 +21,15 @@ namespace MusteriKayitSistemi.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> TumunuGetir()
+        public async Task<ActionResult<IEnumerable<MusteriListeleDto>>> GetMusteriler()
         {
             var liste = await _context.Musteriler
                 .Select(m => new MusteriListeleDto
                 {
                     Id = m.Id,
-                    SirketAdi = m.SirketAdi,
-                    YetkiliAdi = m.YetkiliAdi,
-                    Eposta = m.Eposta,
-                    Durum = m.Durum,
-                    Hakkinda = m.Hakkinda
+                    Ad = m.Ad,
+                    Soyad = m.Soyad,
+                    Email = m.Email
                 })
                 .ToListAsync();
 
@@ -38,48 +37,54 @@ namespace MusteriKayitSistemi.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> IdIleGetir(int id)
+        public async Task<ActionResult<MusteriListeleDto>> GetMusteri(int id)
         {
             var musteri = await _context.Musteriler
                 .Where(m => m.Id == id)
                 .Select(m => new MusteriListeleDto
                 {
                     Id = m.Id,
-                    SirketAdi = m.SirketAdi,
-                    YetkiliAdi = m.YetkiliAdi,
-                    Eposta = m.Eposta,
-                    Durum = m.Durum,
-                    Hakkinda = m.Hakkinda
+                    Ad = m.Ad,
+                    Soyad = m.Soyad,
+                    Email = m.Email
                 })
                 .FirstOrDefaultAsync();
 
             if (musteri == null)
+            {
                 return NotFound(new { mesaj = "Müşteri bulunamadı." });
+            }
 
             return Ok(musteri);
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Guncelle(int id, [FromBody] MusteriGuncelleDto dto)
+        public async Task<IActionResult> PutMusteri(int id, [FromBody] MusteriGuncelleDto dto)
         {
             if (dto == null)
+            {
                 return BadRequest(new { mesaj = "Geçerli müşteri verisi gönderilmelidir." });
+            }
 
             if (id != dto.Id)
+            {
                 return BadRequest(new { mesaj = "URL'deki id ile gönderilen müşteri Id eşleşmiyor." });
+            }
 
-            if (string.IsNullOrWhiteSpace(dto.SirketAdi) && string.IsNullOrWhiteSpace(dto.YetkiliAdi))
-                return BadRequest(new { mesaj = "Şirket adı veya yetkili adı alanlarından en az biri dolu olmalıdır." });
+            if (string.IsNullOrWhiteSpace(dto.Ad) || string.IsNullOrWhiteSpace(dto.Soyad))
+            {
+                return BadRequest(new { mesaj = "Müşteri adı ve soyadı boş bırakılamaz." });
+            }
 
             var mevcutMusteri = await _context.Musteriler.FindAsync(id);
             if (mevcutMusteri == null)
+            {
                 return NotFound(new { mesaj = "Müşteri bulunamadı." });
+            }
 
-            mevcutMusteri.SirketAdi = dto.SirketAdi?.Trim();
-            mevcutMusteri.YetkiliAdi = dto.YetkiliAdi?.Trim();
-            mevcutMusteri.Eposta = dto.Eposta?.Trim();
-            mevcutMusteri.Durum = dto.Durum?.Trim();
-            mevcutMusteri.Hakkinda = dto.Hakkinda?.Trim();
+            mevcutMusteri.Ad = dto.Ad.Trim();
+            mevcutMusteri.Soyad = dto.Soyad.Trim();
+            mevcutMusteri.Email = dto.Email?.Trim();
 
             try
             {
@@ -89,8 +94,9 @@ namespace MusteriKayitSistemi.Controllers
             {
                 var musteriVarMi = await _context.Musteriler.AnyAsync(m => m.Id == id);
                 if (!musteriVarMi)
+                {
                     return NotFound(new { mesaj = "Müşteri bulunamadı." });
-
+                }
                 throw;
             }
 
@@ -98,50 +104,52 @@ namespace MusteriKayitSistemi.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Ekle([FromBody] MusteriOlusturDto dto)
+        public async Task<ActionResult<MusteriListeleDto>> PostMusteri([FromBody] MusteriOlusturDto dto)
         {
             if (dto == null)
+            {
                 return BadRequest(new { mesaj = "Geçerli müşteri verisi gönderilmelidir." });
+            }
 
-            if (string.IsNullOrWhiteSpace(dto.SirketAdi) && string.IsNullOrWhiteSpace(dto.YetkiliAdi))
-                return BadRequest(new { mesaj = "Şirket adı veya yetkili adı alanlarından en az biri dolu olmalıdır." });
+            if (string.IsNullOrWhiteSpace(dto.Ad) || string.IsNullOrWhiteSpace(dto.Soyad))
+            {
+                return BadRequest(new { mesaj = "Müşteri adı ve soyadı boş bırakılamaz." });
+            }
 
             var yeniMusteri = new Musteri
             {
-                SirketAdi = dto.SirketAdi?.Trim(),
-                YetkiliAdi = dto.YetkiliAdi?.Trim(),
-                Eposta = dto.Eposta?.Trim(),
-                Durum = dto.Durum?.Trim(),
-                Hakkinda = dto.Hakkinda?.Trim()
+                Ad = dto.Ad.Trim(),
+                Soyad = dto.Soyad.Trim(),
+                Email = dto.Email?.Trim()
             };
 
-            await _context.Musteriler.AddAsync(yeniMusteri);
+            _context.Musteriler.Add(yeniMusteri);
             await _context.SaveChangesAsync();
 
             var sonuc = new MusteriListeleDto
             {
                 Id = yeniMusteri.Id,
-                SirketAdi = yeniMusteri.SirketAdi,
-                YetkiliAdi = yeniMusteri.YetkiliAdi,
-                Eposta = yeniMusteri.Eposta,
-                Durum = yeniMusteri.Durum,
-                Hakkinda = yeniMusteri.Hakkinda
+                Ad = yeniMusteri.Ad,
+                Soyad = yeniMusteri.Soyad,
+                Email = yeniMusteri.Email
             };
 
-            return Ok(sonuc);
+            return CreatedAtAction(nameof(GetMusteri), new { id = yeniMusteri.Id }, sonuc);
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Sil(int id)
+        public async Task<IActionResult> DeleteMusteri(int id)
         {
             var musteri = await _context.Musteriler.FindAsync(id);
             if (musteri == null)
+            {
                 return NotFound(new { mesaj = "Müşteri bulunamadı." });
+            }
 
             _context.Musteriler.Remove(musteri);
             await _context.SaveChangesAsync();
 
-            return Ok(new { mesaj = "Müşteri silindi." });
+            return NoContent();
         }
     }
 }

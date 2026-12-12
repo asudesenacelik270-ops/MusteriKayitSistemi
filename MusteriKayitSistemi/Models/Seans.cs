@@ -1,29 +1,19 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text.Json.Serialization;
+﻿using System;
+using System.Collections.Generic;
 
 namespace MusteriKayitSistemi.Models
 {
     public class Seans
     {
         public int Id { get; set; }
-
         public int FilmId { get; set; }
-
-        [JsonIgnore]
-        [ForeignKey(nameof(FilmId))]
-        public Film? Film { get; set; }
-
-        [Required]
-        [MaxLength(60)]
-        public string SalonAdi { get; set; } = string.Empty;
-
+        public int SalonId { get; set; }
         public DateTime TarihSaat { get; set; }
+        public decimal Ucret { get; set; }
 
-        [Column(TypeName = "decimal(10,2)")]
-        public decimal BiletFiyati { get; set; }
-
-        [JsonIgnore]
-        public List<Bilet> Biletler { get; set; } = new();
+        public Film? Film { get; set; }
+        public Salon? Salon { get; set; }
+        public ICollection<Bilet> Biletler { get; set; } = new List<Bilet>();
+        public ICollection<Rezervasyon> Rezervasyonlar { get; set; } = new List<Rezervasyon>();
     }
 }

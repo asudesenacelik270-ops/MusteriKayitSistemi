@@ -7,7 +7,7 @@ namespace MusteriKayitSistemi.DTOs
         public int MusteriId { get; set; }
         public int SeansId { get; set; }
         public string KoltukNo { get; set; } = string.Empty;
-        public string Durum { get; set; } = "Beklemede";
+        public string? Durum { get; set; }
         public DateTime? OlusturmaTarihi { get; set; }
     }
 
@@ -17,7 +17,7 @@ namespace MusteriKayitSistemi.DTOs
         public int MusteriId { get; set; }
         public int SeansId { get; set; }
         public string KoltukNo { get; set; } = string.Empty;
-        public string Durum { get; set; } = "Beklemede";
+        public string? Durum { get; set; }
         public DateTime? OlusturmaTarihi { get; set; }
     }
 

@@ -2,29 +2,22 @@
 {
     public class KullaniciOlusturDto
     {
-        public string AdSoyad { get; set; } = string.Empty;
-        public string Eposta { get; set; } = string.Empty;
+        public string KullaniciAdi { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
         public string Sifre { get; set; } = string.Empty;
-        public string Rol { get; set; } = "Personel";
-        public bool AktifMi { get; set; } = true;
     }
 
     public class KullaniciGuncelleDto
     {
         public int Id { get; set; }
-        public string AdSoyad { get; set; } = string.Empty;
-        public string Eposta { get; set; } = string.Empty;
-        public string? Sifre { get; set; }
-        public string Rol { get; set; } = "Personel";
-        public bool AktifMi { get; set; }
+        public string KullaniciAdi { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
     }
 
     public class KullaniciListeleDto
     {
         public int Id { get; set; }
-        public string AdSoyad { get; set; } = string.Empty;
-        public string Eposta { get; set; } = string.Empty;
-        public string Rol { get; set; } = string.Empty;
-        public bool AktifMi { get; set; }
+        public string KullaniciAdi { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
     }
 }

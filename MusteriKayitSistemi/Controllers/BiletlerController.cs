@@ -1,9 +1,11 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using MusteriKayitSistemi.DTOs;
 using MusteriKayitSistemi.Models;
-using MusteriKayitSistemi.Repositories;
+using MusteriKayitSistemi.Veri;
 
 namespace MusteriKayitSistemi.Controllers
 {
@@ -11,108 +13,126 @@ namespace MusteriKayitSistemi.Controllers
     [ApiController]
     public class BiletlerController : ControllerBase
     {
-        private readonly IBiletRepository _biletRepo;
+        private readonly VeritabaniContext _context;
 
-        public BiletlerController(IBiletRepository biletRepo)
+        public BiletlerController(VeritabaniContext context)
         {
-            _biletRepo = biletRepo;
+            _context = context;
         }
 
         [HttpGet]
-        public async Task<IActionResult> TumunuGetir()
+        public async Task<ActionResult<IEnumerable<BiletListeleDto>>> GetBiletler()
         {
-            var liste = await _biletRepo.DetayliListeyiGetirAsync();
+            var liste = await _context.Biletler
+                .Select(b => new BiletListeleDto
+                {
+                    Id = b.Id,
+                    MusteriId = b.MusteriId,
+                    SeansId = b.SeansId,
+                    KoltukNo = b.KoltukNo,
+                    Fiyat = b.Fiyat
+                })
+                .ToListAsync();
+
             return Ok(liste);
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> IdIleGetir(int id)
+        public async Task<ActionResult<BiletListeleDto>> GetBilet(int id)
         {
-            var bilet = await _biletRepo.IdIleGetirAsync(id);
+            var bilet = await _context.Biletler
+                .Where(b => b.Id == id)
+                .Select(b => new BiletListeleDto
+                {
+                    Id = b.Id,
+                    MusteriId = b.MusteriId,
+                    SeansId = b.SeansId,
+                    KoltukNo = b.KoltukNo,
+                    Fiyat = b.Fiyat
+                })
+                .FirstOrDefaultAsync();
+
             if (bilet == null)
-                return NotFound(new { mesaj = "Bilet bulunamadı." });
-
-            var dto = new BiletListeleDto
             {
-                Id = bilet.Id,
-                MusteriId = bilet.MusteriId,
-                SeansId = bilet.SeansId,
-                KoltukNo = bilet.KoltukNo,
-                IzleyiciAdi = bilet.IzleyiciAdi,
-                Telefon = bilet.Telefon,
-                Durum = bilet.Durum,
-                OlusturmaTarihi = bilet.OlusturmaTarihi
-            };
+                return NotFound(new { mesaj = "Bilet bulunamadı." });
+            }
 
-            return Ok(dto);
-        }
-
-        [HttpGet("seans/{seansId}/dolu-koltuklar")]
-        public async Task<IActionResult> DoluKoltuklar(int seansId)
-        {
-            var koltuklar = await _biletRepo.GetDoluKoltuklarAsync(seansId);
-            return Ok(koltuklar);
+            return Ok(bilet);
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Guncelle(int id, [FromBody] BiletGuncelleDto dto)
+        public async Task<IActionResult> PutBilet(int id, [FromBody] BiletGuncelleDto dto)
         {
             if (dto == null)
-                return BadRequest(new { mesaj = "Geçerli bilet verisi gönderilmelidir." });
-
-            if (id != dto.Id)
-                return BadRequest(new { mesaj = "URL'deki id ile gönderilen bilet Id eşleşmiyor." });
-
-            var mevcutBilet = await _biletRepo.IdIleGetirAsync(id);
-            if (mevcutBilet == null)
-                return NotFound(new { mesaj = "Bilet bulunamadı." });
-
-            var hedefMusteriId = dto.MusteriId == 0 ? null : dto.MusteriId;
-
-            // Koltuk veya seans değişiyorsa aynı seansta başka biletle çakışıyor mu kontrol et
-            var koltukDegistiMi = mevcutBilet.SeansId != dto.SeansId || mevcutBilet.KoltukNo != dto.KoltukNo;
-            if (koltukDegistiMi)
             {
-                var doluMu = await _biletRepo.KoltukDoluMuAsync(dto.SeansId, dto.KoltukNo);
-                if (doluMu)
-                    return BadRequest(new { mesaj = "Bu koltuk bu seans için zaten dolu." });
+                return BadRequest(new { mesaj = "Geçerli bilet verisi gönderilmelidir." });
             }
 
-            mevcutBilet.MusteriId = hedefMusteriId;
-            mevcutBilet.SeansId = dto.SeansId;
-            mevcutBilet.KoltukNo = dto.KoltukNo;
-            if (dto.IzleyiciAdi != null)
-                mevcutBilet.IzleyiciAdi = dto.IzleyiciAdi.Trim();
-            if (dto.Telefon != null)
-                mevcutBilet.Telefon = dto.Telefon.Trim();
+            if (id != dto.Id)
+            {
+                return BadRequest(new { mesaj = "URL'deki id ile gönderilen bilet Id eşleşmiyor." });
+            }
 
-            await _biletRepo.KaydetAsync();
+            var musteriVarMi = await _context.Musteriler.AnyAsync(m => m.Id == dto.MusteriId);
+            var seansVarMi = await _context.Seanslar.AnyAsync(s => s.Id == dto.SeansId);
+            if (!musteriVarMi || !seansVarMi)
+            {
+                return BadRequest(new { mesaj = "Geçerli bir MusteriId ve SeansId girilmelidir." });
+            }
+
+            var mevcutBilet = await _context.Biletler.FindAsync(id);
+            if (mevcutBilet == null)
+            {
+                return NotFound(new { mesaj = "Bilet bulunamadı." });
+            }
+
+            mevcutBilet.MusteriId = dto.MusteriId;
+            mevcutBilet.SeansId = dto.SeansId;
+            mevcutBilet.KoltukNo = dto.KoltukNo.Trim();
+            mevcutBilet.Fiyat = dto.Fiyat;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                var biletVarMi = await _context.Biletler.AnyAsync(b => b.Id == id);
+                if (!biletVarMi)
+                {
+                    return NotFound(new { mesaj = "Bilet bulunamadı." });
+                }
+                throw;
+            }
+
             return NoContent();
         }
 
         [HttpPost]
-        public async Task<IActionResult> Ekle([FromBody] BiletOlusturDto dto)
+        public async Task<ActionResult<BiletListeleDto>> PostBilet([FromBody] BiletOlusturDto dto)
         {
             if (dto == null)
+            {
                 return BadRequest(new { mesaj = "Geçerli bilet verisi gönderilmelidir." });
+            }
 
-            var hedefMusteriId = dto.MusteriId == 0 ? null : dto.MusteriId;
-
-            var doluMu = await _biletRepo.KoltukDoluMuAsync(dto.SeansId, dto.KoltukNo);
-            if (doluMu)
-                return BadRequest(new { mesaj = "Bu koltuk bu seans için zaten dolu." });
+            var musteriVarMi = await _context.Musteriler.AnyAsync(m => m.Id == dto.MusteriId);
+            var seansVarMi = await _context.Seanslar.AnyAsync(s => s.Id == dto.SeansId);
+            if (!musteriVarMi || !seansVarMi)
+            {
+                return BadRequest(new { mesaj = "Geçerli bir MusteriId ve SeansId girilmelidir." });
+            }
 
             var yeniBilet = new Bilet
             {
-                MusteriId = hedefMusteriId,
+                MusteriId = dto.MusteriId,
                 SeansId = dto.SeansId,
-                KoltukNo = dto.KoltukNo,
-                IzleyiciAdi = dto.IzleyiciAdi?.Trim() ?? string.Empty,
-                Telefon = dto.Telefon?.Trim()
+                KoltukNo = dto.KoltukNo.Trim(),
+                Fiyat = dto.Fiyat
             };
 
-            await _biletRepo.EkleAsync(yeniBilet);
-            await _biletRepo.KaydetAsync();
+            _context.Biletler.Add(yeniBilet);
+            await _context.SaveChangesAsync();
 
             var sonuc = new BiletListeleDto
             {
@@ -120,28 +140,25 @@ namespace MusteriKayitSistemi.Controllers
                 MusteriId = yeniBilet.MusteriId,
                 SeansId = yeniBilet.SeansId,
                 KoltukNo = yeniBilet.KoltukNo,
-                IzleyiciAdi = yeniBilet.IzleyiciAdi,
-                Telefon = yeniBilet.Telefon,
-                Durum = yeniBilet.Durum,
-                OlusturmaTarihi = yeniBilet.OlusturmaTarihi
+                Fiyat = yeniBilet.Fiyat
             };
 
-            return Ok(sonuc);
+            return CreatedAtAction(nameof(GetBilet), new { id = yeniBilet.Id }, sonuc);
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Sil(int id)
+        public async Task<IActionResult> DeleteBilet(int id)
         {
-            var bilet = await _biletRepo.IdIleGetirAsync(id);
+            var bilet = await _context.Biletler.FindAsync(id);
             if (bilet == null)
+            {
                 return NotFound(new { mesaj = "Bilet bulunamadı." });
+            }
 
-            _biletRepo.Sil(bilet);
-            await _biletRepo.KaydetAsync();
+            _context.Biletler.Remove(bilet);
+            await _context.SaveChangesAsync();
 
-            return Ok(new { mesaj = "Bilet silindi." });
+            return NoContent();
         }
     }
 }
-//yorum
-//aaa

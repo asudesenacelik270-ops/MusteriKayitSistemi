@@ -12,8 +12,8 @@ using MusteriKayitSistemi.Veri;
 namespace MusteriKayitSistemi.Migrations
 {
     [DbContext(typeof(VeritabaniContext))]
-    [Migration("20261130144653_IlkKurulumV1")]
-    partial class IlkKurulumV1
+    [Migration("20261212152021_Guncelleme")]
+    partial class Guncelleme
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -33,32 +33,22 @@ namespace MusteriKayitSistemi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Durum")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<string>("IzleyiciAdi")
-                        .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("nvarchar(120)");
+                    b.Property<decimal>("Fiyat")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("KoltukNo")
                         .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("OlusturmaTarihi")
-                        .HasColumnType("datetime2");
+                    b.Property<int>("MusteriId")
+                        .HasColumnType("int");
 
                     b.Property<int>("SeansId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Telefon")
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
                     b.HasKey("Id");
+
+                    b.HasIndex("MusteriId");
 
                     b.HasIndex("SeansId");
 
@@ -73,24 +63,12 @@ namespace MusteriKayitSistemi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Aciklama")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("BiletFiyati")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("EtkinlikAdi")
+                    b.Property<string>("Ad")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Konum")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("TarihSaat")
+                    b.Property<DateTime>("Tarih")
                         .HasColumnType("datetime2");
-
-                    b.Property<string>("Tur")
-                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -105,28 +83,64 @@ namespace MusteriKayitSistemi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Aciklama")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<string>("FilmAdi")
+                    b.Property<string>("Ad")
                         .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<decimal>("Fiyat")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("SureDakika")
                         .HasColumnType("int");
 
                     b.Property<string>("Tur")
-                        .HasMaxLength(80)
-                        .HasColumnType("nvarchar(80)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
                     b.ToTable("Filmler");
+                });
+
+            modelBuilder.Entity("MusteriKayitSistemi.Models.Kampanya", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("IndirimOrani")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Kampanyalar");
+                });
+
+            modelBuilder.Entity("MusteriKayitSistemi.Models.Kullanici", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KullaniciAdi")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Sifre")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Kullanicilar");
                 });
 
             modelBuilder.Entity("MusteriKayitSistemi.Models.Musteri", b =>
@@ -137,24 +151,101 @@ namespace MusteriKayitSistemi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Durum")
+                    b.Property<string>("Ad")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Eposta")
+                    b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Hakkinda")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SirketAdi")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("YetkiliAdi")
+                    b.Property<string>("Soyad")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
                     b.ToTable("Musteriler");
+                });
+
+            modelBuilder.Entity("MusteriKayitSistemi.Models.Odeme", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("MusteriId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("OdemeTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Tutar")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MusteriId");
+
+                    b.ToTable("Odemeler");
+                });
+
+            modelBuilder.Entity("MusteriKayitSistemi.Models.Rezervasyon", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Durum")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KoltukNo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("MusteriId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SeansId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MusteriId");
+
+                    b.HasIndex("SeansId");
+
+                    b.ToTable("Rezervasyonlar");
+                });
+
+            modelBuilder.Entity("MusteriKayitSistemi.Models.Salon", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Kapasite")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Ozellik")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SalonAdi")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Salonlar");
                 });
 
             modelBuilder.Entity("MusteriKayitSistemi.Models.Seans", b =>
@@ -165,147 +256,72 @@ namespace MusteriKayitSistemi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<decimal>("BiletFiyati")
-                        .HasColumnType("decimal(10,2)");
-
                     b.Property<int>("FilmId")
                         .HasColumnType("int");
 
-                    b.Property<string>("SalonAdi")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("nvarchar(60)");
+                    b.Property<int>("SalonId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("TarihSaat")
                         .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Ucret")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("FilmId");
 
+                    b.HasIndex("SalonId");
+
                     b.ToTable("Seanslar");
-                });
-
-            modelBuilder.Entity("Musterikayitsistemi.Models.Kampanya", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<bool>("GecerliMi")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("IndirimKodu")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("IndirimOrani")
-                        .HasColumnType("int");
-
-                    b.Property<string>("KampanyaAdi")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Kampanyalar");
-                });
-
-            modelBuilder.Entity("Musterikayitsistemi.Models.Odeme", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("BiletId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Durum")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("IslemTarihi")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("OdemeYontemi")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("Tutar")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Odemeler");
-                });
-
-            modelBuilder.Entity("Musterikayitsistemi.Models.Salon", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<bool>("AktifMi")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("Kapasite")
-                        .HasColumnType("int");
-
-                    b.Property<string>("SalonAdi")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Sehir")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Salonlar");
-                });
-
-            modelBuilder.Entity("Musterikayitsistemi.Models.Yorum", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Aciklama")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("FilmId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("MusteriId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Puan")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("Tarih")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Yorumlar");
                 });
 
             modelBuilder.Entity("MusteriKayitSistemi.Models.Bilet", b =>
                 {
+                    b.HasOne("MusteriKayitSistemi.Models.Musteri", "Musteri")
+                        .WithMany("Biletler")
+                        .HasForeignKey("MusteriId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("MusteriKayitSistemi.Models.Seans", "Seans")
                         .WithMany("Biletler")
                         .HasForeignKey("SeansId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Musteri");
+
+                    b.Navigation("Seans");
+                });
+
+            modelBuilder.Entity("MusteriKayitSistemi.Models.Odeme", b =>
+                {
+                    b.HasOne("MusteriKayitSistemi.Models.Musteri", "Musteri")
+                        .WithMany("Odemeler")
+                        .HasForeignKey("MusteriId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Musteri");
+                });
+
+            modelBuilder.Entity("MusteriKayitSistemi.Models.Rezervasyon", b =>
+                {
+                    b.HasOne("MusteriKayitSistemi.Models.Musteri", "Musteri")
+                        .WithMany("Rezervasyonlar")
+                        .HasForeignKey("MusteriId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MusteriKayitSistemi.Models.Seans", "Seans")
+                        .WithMany("Rezervasyonlar")
+                        .HasForeignKey("SeansId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Musteri");
 
                     b.Navigation("Seans");
                 });
@@ -318,7 +334,15 @@ namespace MusteriKayitSistemi.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("MusteriKayitSistemi.Models.Salon", "Salon")
+                        .WithMany("Seanslar")
+                        .HasForeignKey("SalonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Film");
+
+                    b.Navigation("Salon");
                 });
 
             modelBuilder.Entity("MusteriKayitSistemi.Models.Film", b =>
@@ -326,9 +350,25 @@ namespace MusteriKayitSistemi.Migrations
                     b.Navigation("Seanslar");
                 });
 
+            modelBuilder.Entity("MusteriKayitSistemi.Models.Musteri", b =>
+                {
+                    b.Navigation("Biletler");
+
+                    b.Navigation("Odemeler");
+
+                    b.Navigation("Rezervasyonlar");
+                });
+
+            modelBuilder.Entity("MusteriKayitSistemi.Models.Salon", b =>
+                {
+                    b.Navigation("Seanslar");
+                });
+
             modelBuilder.Entity("MusteriKayitSistemi.Models.Seans", b =>
                 {
                     b.Navigation("Biletler");
+
+                    b.Navigation("Rezervasyonlar");
                 });
 #pragma warning restore 612, 618
         }

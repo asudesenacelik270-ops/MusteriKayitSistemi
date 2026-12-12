@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace MusteriKayitSistemi.Migrations
 {
     /// <inheritdoc />
-    public partial class IlkKurulumV1 : Migration
+    public partial class Guncelleme : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -17,12 +17,8 @@ namespace MusteriKayitSistemi.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    EtkinlikAdi = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Tur = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Aciklama = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    TarihSaat = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Konum = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    BiletFiyati = table.Column<decimal>(type: "decimal(18,2)", nullable: false)
+                    Ad = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Tarih = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -35,11 +31,9 @@ namespace MusteriKayitSistemi.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    FilmAdi = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    Tur = table.Column<string>(type: "nvarchar(80)", maxLength: 80, nullable: true),
-                    SureDakika = table.Column<int>(type: "int", nullable: false),
-                    Fiyat = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Aciklama = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true)
+                    Ad = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Tur = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SureDakika = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -52,14 +46,27 @@ namespace MusteriKayitSistemi.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    KampanyaAdi = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    IndirimKodu = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    IndirimOrani = table.Column<int>(type: "int", nullable: false),
-                    GecerliMi = table.Column<bool>(type: "bit", nullable: false)
+                    Ad = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    IndirimOrani = table.Column<decimal>(type: "decimal(5,2)", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Kampanyalar", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Kullanicilar",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    KullaniciAdi = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Sifre = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Kullanicilar", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -68,32 +75,13 @@ namespace MusteriKayitSistemi.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    SirketAdi = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    YetkiliAdi = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Eposta = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Durum = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Hakkinda = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    Ad = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Soyad = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Musteriler", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Odemeler",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    BiletId = table.Column<int>(type: "int", nullable: false),
-                    Tutar = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    OdemeYontemi = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Durum = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    IslemTarihi = table.Column<DateTime>(type: "datetime2", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Odemeler", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -103,9 +91,8 @@ namespace MusteriKayitSistemi.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     SalonAdi = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Sehir = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Kapasite = table.Column<int>(type: "int", nullable: false),
-                    AktifMi = table.Column<bool>(type: "bit", nullable: false)
+                    Ozellik = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -113,20 +100,24 @@ namespace MusteriKayitSistemi.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Yorumlar",
+                name: "Odemeler",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    FilmId = table.Column<int>(type: "int", nullable: false),
                     MusteriId = table.Column<int>(type: "int", nullable: false),
-                    Puan = table.Column<int>(type: "int", nullable: false),
-                    Aciklama = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Tarih = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    Tutar = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    OdemeTarihi = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Yorumlar", x => x.Id);
+                    table.PrimaryKey("PK_Odemeler", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Odemeler_Musteriler_MusteriId",
+                        column: x => x.MusteriId,
+                        principalTable: "Musteriler",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -136,9 +127,9 @@ namespace MusteriKayitSistemi.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     FilmId = table.Column<int>(type: "int", nullable: false),
-                    SalonAdi = table.Column<string>(type: "nvarchar(60)", maxLength: 60, nullable: false),
+                    SalonId = table.Column<int>(type: "int", nullable: false),
                     TarihSaat = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    BiletFiyati = table.Column<decimal>(type: "decimal(10,2)", nullable: false)
+                    Ucret = table.Column<decimal>(type: "decimal(18,2)", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -149,6 +140,12 @@ namespace MusteriKayitSistemi.Migrations
                         principalTable: "Filmler",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Seanslar_Salonlar_SalonId",
+                        column: x => x.SalonId,
+                        principalTable: "Salonlar",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -157,16 +154,20 @@ namespace MusteriKayitSistemi.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
+                    MusteriId = table.Column<int>(type: "int", nullable: false),
                     SeansId = table.Column<int>(type: "int", nullable: false),
-                    KoltukNo = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
-                    IzleyiciAdi = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: false),
-                    Telefon = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true),
-                    Durum = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    OlusturmaTarihi = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    KoltukNo = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Fiyat = table.Column<decimal>(type: "decimal(18,2)", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Biletler", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Biletler_Musteriler_MusteriId",
+                        column: x => x.MusteriId,
+                        principalTable: "Musteriler",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Biletler_Seanslar_SeansId",
                         column: x => x.SeansId,
@@ -175,15 +176,69 @@ namespace MusteriKayitSistemi.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "Rezervasyonlar",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    MusteriId = table.Column<int>(type: "int", nullable: false),
+                    SeansId = table.Column<int>(type: "int", nullable: false),
+                    KoltukNo = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Durum = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    OlusturmaTarihi = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Rezervasyonlar", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Rezervasyonlar_Musteriler_MusteriId",
+                        column: x => x.MusteriId,
+                        principalTable: "Musteriler",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Rezervasyonlar_Seanslar_SeansId",
+                        column: x => x.SeansId,
+                        principalTable: "Seanslar",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Biletler_MusteriId",
+                table: "Biletler",
+                column: "MusteriId");
+
             migrationBuilder.CreateIndex(
                 name: "IX_Biletler_SeansId",
                 table: "Biletler",
                 column: "SeansId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Odemeler_MusteriId",
+                table: "Odemeler",
+                column: "MusteriId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Rezervasyonlar_MusteriId",
+                table: "Rezervasyonlar",
+                column: "MusteriId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Rezervasyonlar_SeansId",
+                table: "Rezervasyonlar",
+                column: "SeansId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Seanslar_FilmId",
                 table: "Seanslar",
                 column: "FilmId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Seanslar_SalonId",
+                table: "Seanslar",
+                column: "SalonId");
         }
 
         /// <inheritdoc />
@@ -199,22 +254,25 @@ namespace MusteriKayitSistemi.Migrations
                 name: "Kampanyalar");
 
             migrationBuilder.DropTable(
-                name: "Musteriler");
+                name: "Kullanicilar");
 
             migrationBuilder.DropTable(
                 name: "Odemeler");
 
             migrationBuilder.DropTable(
-                name: "Salonlar");
+                name: "Rezervasyonlar");
 
             migrationBuilder.DropTable(
-                name: "Yorumlar");
+                name: "Musteriler");
 
             migrationBuilder.DropTable(
                 name: "Seanslar");
 
             migrationBuilder.DropTable(
                 name: "Filmler");
+
+            migrationBuilder.DropTable(
+                name: "Salonlar");
         }
     }
 }
