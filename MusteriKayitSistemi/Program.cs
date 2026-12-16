@@ -31,8 +31,4 @@ app.UseStaticFiles();
 app.UseAuthorization();
 
 app.MapControllers();
-
 app.Run();
-// Test yorum satiri
-//test satırı
-//ziya hoca iyi ki varrr
