@@ -35,3 +35,4 @@ app.MapControllers();
 app.Run();
 // Test yorum satiri
 //test satırı
+//ziya hoca iyi ki var
