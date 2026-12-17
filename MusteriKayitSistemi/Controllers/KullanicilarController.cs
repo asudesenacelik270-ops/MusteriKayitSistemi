@@ -2,10 +2,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MusteriKayitSistemi.DTOs;
+using MusteriKayitSistemi.Guvenlik;
 using MusteriKayitSistemi.Models;
 using MusteriKayitSistemi.Veri;
 
@@ -13,23 +15,27 @@ namespace MusteriKayitSistemi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize] // Kullanıcı listesi dahil tüm işlemler giriş gerektirir; sadece "giris" açık
     public class KullanicilarController : ControllerBase
     {
         private readonly VeritabaniContext _context;
+        private readonly TokenServisi _tokenServisi;
 
         // Şifreleri tek yönlü hash'ler (PBKDF2 + rastgele salt). Hash'ten şifre geri elde edilemez.
         private static readonly PasswordHasher<Kullanici> SifreHasher = new();
 
-        public KullanicilarController(VeritabaniContext context)
+        public KullanicilarController(VeritabaniContext context, TokenServisi tokenServisi)
         {
             _context = context;
+            _tokenServisi = tokenServisi;
         }
 
         [HttpPost("giris")]
-        [ProducesResponseType(typeof(KullaniciListeleDto), StatusCodes.Status200OK)]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(GirisSonucDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        public async Task<ActionResult<KullaniciListeleDto>> Giris([FromBody] KullaniciGirisDto dto)
+        public async Task<ActionResult<GirisSonucDto>> Giris([FromBody] KullaniciGirisDto dto)
         {
             var adKucuk = dto.KullaniciAdi.Trim().ToLower();
             var kullanici = await _context.Kullanicilar
@@ -54,11 +60,18 @@ namespace MusteriKayitSistemi.Controllers
                 await _context.SaveChangesAsync();
             }
 
-            return Ok(new KullaniciListeleDto
+            var (token, bitis) = _tokenServisi.TokenOlustur(kullanici);
+
+            return Ok(new GirisSonucDto
             {
-                Id = kullanici.Id,
-                KullaniciAdi = kullanici.KullaniciAdi,
-                Email = kullanici.Email
+                Token = token,
+                GecerlilikBitis = bitis,
+                Kullanici = new KullaniciListeleDto
+                {
+                    Id = kullanici.Id,
+                    KullaniciAdi = kullanici.KullaniciAdi,
+                    Email = kullanici.Email
+                }
             });
         }
 

@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace MusteriKayitSistemi.DTOs
 {
@@ -39,6 +40,13 @@ namespace MusteriKayitSistemi.DTOs
 
         [Required(ErrorMessage = "Şifre boş bırakılamaz.")]
         public string Sifre { get; set; } = string.Empty;
+    }
+
+    public class GirisSonucDto
+    {
+        public string Token { get; set; } = string.Empty;
+        public DateTime GecerlilikBitis { get; set; }
+        public KullaniciListeleDto Kullanici { get; set; } = new();
     }
 
     public class KullaniciListeleDto
