@@ -183,4 +183,4 @@ namespace MusteriKayitSistemi.Controllers
         }
     }
 }
-//
+//yorum satırı
