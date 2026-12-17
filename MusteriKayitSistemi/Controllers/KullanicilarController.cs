@@ -1,6 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MusteriKayitSistemi.DTOs;
@@ -15,9 +17,81 @@ namespace MusteriKayitSistemi.Controllers
     {
         private readonly VeritabaniContext _context;
 
+        // Şifreleri tek yönlü hash'ler (PBKDF2 + rastgele salt). Hash'ten şifre geri elde edilemez.
+        private static readonly PasswordHasher<Kullanici> SifreHasher = new();
+
         public KullanicilarController(VeritabaniContext context)
         {
             _context = context;
+        }
+
+        [HttpPost("giris")]
+        [ProducesResponseType(typeof(KullaniciListeleDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<ActionResult<KullaniciListeleDto>> Giris([FromBody] KullaniciGirisDto dto)
+        {
+            var adKucuk = dto.KullaniciAdi.Trim().ToLower();
+            var kullanici = await _context.Kullanicilar
+                .FirstOrDefaultAsync(k => k.KullaniciAdi.ToLower() == adKucuk);
+
+            var hataMesaji = new { mesaj = "Kullanıcı adı veya şifre hatalı." };
+            if (kullanici == null)
+            {
+                return Unauthorized(hataMesaji);
+            }
+
+            var sonuc = SifreDogrula(kullanici, dto.Sifre);
+            if (sonuc == PasswordVerificationResult.Failed)
+            {
+                return Unauthorized(hataMesaji);
+            }
+
+            // Eski (düz metin) şifre ya da eski hash formatıysa, girişte güvenli hash'e çevir
+            if (sonuc == PasswordVerificationResult.SuccessRehashNeeded)
+            {
+                kullanici.Sifre = SifreHasher.HashPassword(kullanici, dto.Sifre);
+                await _context.SaveChangesAsync();
+            }
+
+            return Ok(new KullaniciListeleDto
+            {
+                Id = kullanici.Id,
+                KullaniciAdi = kullanici.KullaniciAdi,
+                Email = kullanici.Email
+            });
+        }
+
+        private static PasswordVerificationResult SifreDogrula(Kullanici kullanici, string girilenSifre)
+        {
+            if (HashMi(kullanici.Sifre))
+            {
+                return SifreHasher.VerifyHashedPassword(kullanici, kullanici.Sifre, girilenSifre);
+            }
+
+            // Kayıtlı değer hash değil: hashleme eklenmeden önce düz metin kaydedilmiş eski bir şifre
+            return string.Equals(kullanici.Sifre, girilenSifre, StringComparison.Ordinal)
+                ? PasswordVerificationResult.SuccessRehashNeeded
+                : PasswordVerificationResult.Failed;
+        }
+
+        // PasswordHasher çıktısını biçiminden tanır: base64, ilk bayt sürüm (0x00 = v2, 0x01 = v3)
+        private static bool HashMi(string kayitliDeger)
+        {
+            if (string.IsNullOrEmpty(kayitliDeger) || kayitliDeger.Length < 60)
+            {
+                return false;
+            }
+
+            try
+            {
+                var baytlar = Convert.FromBase64String(kayitliDeger);
+                return (baytlar[0] == 0x01 && baytlar.Length >= 61) || (baytlar[0] == 0x00 && baytlar.Length == 49);
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
         }
 
         [HttpGet]
@@ -80,6 +154,11 @@ namespace MusteriKayitSistemi.Controllers
                 return NotFound(new { mesaj = "Kullanıcı bulunamadı." });
             }
 
+            if (await KullaniciAdiAlinmisMi(dto.KullaniciAdi.Trim(), haricId: id))
+            {
+                return BadRequest(new { mesaj = "Bu kullanıcı adı zaten kullanılıyor." });
+            }
+
             mevcutKullanici.KullaniciAdi = dto.KullaniciAdi.Trim();
             mevcutKullanici.Email = dto.Email.Trim();
 
@@ -113,12 +192,17 @@ namespace MusteriKayitSistemi.Controllers
                 return BadRequest(new { mesaj = "Kullanıcı adı, e-posta ve şifre zorunludur." });
             }
 
+            if (await KullaniciAdiAlinmisMi(dto.KullaniciAdi.Trim()))
+            {
+                return BadRequest(new { mesaj = "Bu kullanıcı adı zaten kullanılıyor." });
+            }
+
             var yeniKullanici = new Kullanici
             {
                 KullaniciAdi = dto.KullaniciAdi.Trim(),
-                Email = dto.Email.Trim(),
-                Sifre = dto.Sifre
+                Email = dto.Email.Trim()
             };
+            yeniKullanici.Sifre = SifreHasher.HashPassword(yeniKullanici, dto.Sifre);
 
             _context.Kullanicilar.Add(yeniKullanici);
             await _context.SaveChangesAsync();
@@ -146,6 +230,14 @@ namespace MusteriKayitSistemi.Controllers
             await _context.SaveChangesAsync();
 
             return NoContent();
+        }
+
+        private Task<bool> KullaniciAdiAlinmisMi(string kullaniciAdi, int? haricId = null)
+        {
+            var adKucuk = kullaniciAdi.ToLower();
+            return _context.Kullanicilar.AnyAsync(k =>
+                k.KullaniciAdi.ToLower() == adKucuk &&
+                (haricId == null || k.Id != haricId));
         }
     }
 }

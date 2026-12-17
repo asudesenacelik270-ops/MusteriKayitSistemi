@@ -86,9 +86,15 @@ namespace MusteriKayitSistemi.Controllers
                 return NotFound(new { mesaj = "Bilet bulunamadı." });
             }
 
+            var koltukTemiz = dto.KoltukNo.Trim();
+            if (await KoltukDoluMu(dto.SeansId, koltukTemiz, haricBiletId: id))
+            {
+                return BadRequest(new { mesaj = "Bu koltuk için bu seansta zaten bilet kesilmiş." });
+            }
+
             mevcutBilet.MusteriId = dto.MusteriId;
             mevcutBilet.SeansId = dto.SeansId;
-            mevcutBilet.KoltukNo = dto.KoltukNo.Trim();
+            mevcutBilet.KoltukNo = koltukTemiz;
             mevcutBilet.Fiyat = dto.Fiyat;
 
             try
@@ -123,11 +129,17 @@ namespace MusteriKayitSistemi.Controllers
                 return BadRequest(new { mesaj = "Geçerli bir MusteriId ve SeansId girilmelidir." });
             }
 
+            var koltukTemiz = dto.KoltukNo.Trim();
+            if (await KoltukDoluMu(dto.SeansId, koltukTemiz))
+            {
+                return BadRequest(new { mesaj = "Bu koltuk için bu seansta zaten bilet kesilmiş." });
+            }
+
             var yeniBilet = new Bilet
             {
                 MusteriId = dto.MusteriId,
                 SeansId = dto.SeansId,
-                KoltukNo = dto.KoltukNo.Trim(),
+                KoltukNo = koltukTemiz,
                 Fiyat = dto.Fiyat
             };
 
@@ -159,6 +171,15 @@ namespace MusteriKayitSistemi.Controllers
             await _context.SaveChangesAsync();
 
             return NoContent();
+        }
+
+        private Task<bool> KoltukDoluMu(int seansId, string koltukNo, int? haricBiletId = null)
+        {
+            var koltukKucuk = koltukNo.ToLower();
+            return _context.Biletler.AnyAsync(b =>
+                b.SeansId == seansId &&
+                b.KoltukNo.ToLower() == koltukKucuk &&
+                (haricBiletId == null || b.Id != haricBiletId));
         }
     }
 }

@@ -146,6 +146,14 @@ namespace MusteriKayitSistemi.Controllers
                 return NotFound(new { mesaj = "Müşteri bulunamadı." });
             }
 
+            var biletVarMi = await _context.Biletler.AnyAsync(b => b.MusteriId == id);
+            var odemeVarMi = await _context.Odemeler.AnyAsync(o => o.MusteriId == id);
+            var rezervasyonVarMi = await _context.Rezervasyonlar.AnyAsync(r => r.MusteriId == id);
+            if (biletVarMi || odemeVarMi || rezervasyonVarMi)
+            {
+                return BadRequest(new { mesaj = "Bu müşteriye ait bilet, ödeme veya rezervasyon olduğu için silinemez. Önce onları silin." });
+            }
+
             _context.Musteriler.Remove(musteri);
             await _context.SaveChangesAsync();
 

@@ -1,10 +1,32 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MusteriKayitSistemi.Repositories;
 using MusteriKayitSistemi.Veri;
 
+// Swagger'da 201/204/400/404 yanıtlarını otomatik belgeler
+[assembly: ApiConventionType(typeof(DefaultApiConventions))]
+
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        // Doğrulama hatalarını diğer hatalarla aynı biçimde döndür: { "mesaj": "...", "hatalar": [...] }
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var hatalar = context.ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? "Gönderilen veri geçersiz." : e.ErrorMessage)
+                .Distinct()
+                .ToList();
+
+            return new BadRequestObjectResult(new
+            {
+                mesaj = hatalar.FirstOrDefault() ?? "Gönderilen veri geçersiz.",
+                hatalar
+            });
+        };
+    });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -33,6 +55,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
-// yeni deneme yorumu
 
 

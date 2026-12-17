@@ -88,7 +88,7 @@ namespace MusteriKayitSistemi.Controllers
 
             mevcutSeans.FilmId = dto.FilmId;
             mevcutSeans.SalonId = dto.SalonId;
-            mevcutSeans.TarihSaat = dto.TarihSaat;
+            mevcutSeans.TarihSaat = dto.TarihSaat!.Value;
             mevcutSeans.Ucret = dto.Ucret;
 
             try
@@ -127,7 +127,7 @@ namespace MusteriKayitSistemi.Controllers
             {
                 FilmId = dto.FilmId,
                 SalonId = dto.SalonId,
-                TarihSaat = dto.TarihSaat,
+                TarihSaat = dto.TarihSaat!.Value,
                 Ucret = dto.Ucret
             };
 
@@ -153,6 +153,13 @@ namespace MusteriKayitSistemi.Controllers
             if (seans == null)
             {
                 return NotFound(new { mesaj = "Seans bulunamadı." });
+            }
+
+            var biletVarMi = await _context.Biletler.AnyAsync(b => b.SeansId == id);
+            var rezervasyonVarMi = await _context.Rezervasyonlar.AnyAsync(r => r.SeansId == id);
+            if (biletVarMi || rezervasyonVarMi)
+            {
+                return BadRequest(new { mesaj = "Bu seansa ait bilet veya rezervasyon olduğu için silinemez. Önce onları silin." });
             }
 
             _context.Seanslar.Remove(seans);

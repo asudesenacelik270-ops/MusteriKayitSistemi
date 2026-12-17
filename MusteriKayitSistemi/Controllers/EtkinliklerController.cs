@@ -82,7 +82,7 @@ namespace MusteriKayitSistemi.Controllers
             }
 
             mevcutEtkinlik.Ad = dto.Ad.Trim();
-            mevcutEtkinlik.Tarih = dto.Tarih;
+            mevcutEtkinlik.Tarih = dto.Tarih!.Value;
 
             try
             {
@@ -117,7 +117,7 @@ namespace MusteriKayitSistemi.Controllers
             var yeniEtkinlik = new Etkinlik
             {
                 Ad = dto.Ad.Trim(),
-                Tarih = dto.Tarih
+                Tarih = dto.Tarih!.Value
             };
 
             _context.Etkinlikler.Add(yeniEtkinlik);

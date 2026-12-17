@@ -146,6 +146,11 @@ namespace MusteriKayitSistemi.Controllers
                 return NotFound(new { mesaj = "Film bulunamadı." });
             }
 
+            if (await _context.Seanslar.AnyAsync(s => s.FilmId == id))
+            {
+                return BadRequest(new { mesaj = "Bu filme ait seans olduğu için silinemez. Önce seansları silin." });
+            }
+
             _context.Filmler.Remove(film);
             await _context.SaveChangesAsync();
 

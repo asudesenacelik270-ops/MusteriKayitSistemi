@@ -85,7 +85,7 @@ namespace MusteriKayitSistemi.Controllers
 
             mevcutOdeme.MusteriId = dto.MusteriId;
             mevcutOdeme.Tutar = dto.Tutar;
-            mevcutOdeme.OdemeTarihi = dto.OdemeTarihi;
+            mevcutOdeme.OdemeTarihi = dto.OdemeTarihi!.Value;
 
             try
             {
@@ -122,7 +122,7 @@ namespace MusteriKayitSistemi.Controllers
             {
                 MusteriId = dto.MusteriId,
                 Tutar = dto.Tutar,
-                OdemeTarihi = dto.OdemeTarihi
+                OdemeTarihi = dto.OdemeTarihi!.Value
             };
 
             _context.Odemeler.Add(yeniOdeme);

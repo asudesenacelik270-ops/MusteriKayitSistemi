@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace MusteriKayitSistemi.DTOs
 {
@@ -6,8 +7,14 @@ namespace MusteriKayitSistemi.DTOs
     {
         public int MusteriId { get; set; }
         public int SeansId { get; set; }
+
+        [Required(ErrorMessage = "Koltuk numarası boş bırakılamaz.")]
+        [StringLength(10, ErrorMessage = "Koltuk numarası en fazla 10 karakter olabilir.")]
         public string KoltukNo { get; set; } = string.Empty;
+
+        [StringLength(30, ErrorMessage = "Durum en fazla 30 karakter olabilir.")]
         public string? Durum { get; set; }
+
         public DateTime? OlusturmaTarihi { get; set; }
     }
 
@@ -16,8 +23,14 @@ namespace MusteriKayitSistemi.DTOs
         public int Id { get; set; }
         public int MusteriId { get; set; }
         public int SeansId { get; set; }
+
+        [Required(ErrorMessage = "Koltuk numarası boş bırakılamaz.")]
+        [StringLength(10, ErrorMessage = "Koltuk numarası en fazla 10 karakter olabilir.")]
         public string KoltukNo { get; set; } = string.Empty;
+
+        [StringLength(30, ErrorMessage = "Durum en fazla 30 karakter olabilir.")]
         public string? Durum { get; set; }
+
         public DateTime? OlusturmaTarihi { get; set; }
     }
 
