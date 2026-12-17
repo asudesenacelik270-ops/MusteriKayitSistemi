@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.JsonWebTokens;
 using MusteriKayitSistemi.DTOs;
 using MusteriKayitSistemi.Guvenlik;
 using MusteriKayitSistemi.Models;
@@ -73,6 +74,42 @@ namespace MusteriKayitSistemi.Controllers
                     Email = kullanici.Email
                 }
             });
+        }
+
+        /// <summary>Giriş yapmış kullanıcının kendi şifresini değiştirir. Eski şifre doğru girilmelidir.</summary>
+        [HttpPost("sifre-degistir")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> SifreDegistir([FromBody] SifreDegistirDto dto)
+        {
+            // Hangi kullanıcı olduğu token'dan alınır; başkasının şifresi değiştirilemez
+            var kullaniciIdMetni = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+            if (!int.TryParse(kullaniciIdMetni, out var kullaniciId))
+            {
+                return Unauthorized(new { mesaj = "Token geçersiz." });
+            }
+
+            var kullanici = await _context.Kullanicilar.FindAsync(kullaniciId);
+            if (kullanici == null)
+            {
+                return Unauthorized(new { mesaj = "Kullanıcı bulunamadı. Tekrar giriş yapın." });
+            }
+
+            if (SifreDogrula(kullanici, dto.EskiSifre) == PasswordVerificationResult.Failed)
+            {
+                return BadRequest(new { mesaj = "Eski şifre hatalı." });
+            }
+
+            if (dto.EskiSifre == dto.YeniSifre)
+            {
+                return BadRequest(new { mesaj = "Yeni şifre eski şifreyle aynı olamaz." });
+            }
+
+            kullanici.Sifre = SifreHasher.HashPassword(kullanici, dto.YeniSifre);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
         }
 
         private static PasswordVerificationResult SifreDogrula(Kullanici kullanici, string girilenSifre)

@@ -42,6 +42,16 @@ namespace MusteriKayitSistemi.DTOs
         public string Sifre { get; set; } = string.Empty;
     }
 
+    public class SifreDegistirDto
+    {
+        [Required(ErrorMessage = "Eski şifre boş bırakılamaz.")]
+        public string EskiSifre { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Yeni şifre boş bırakılamaz.")]
+        [StringLength(100, MinimumLength = 8, ErrorMessage = "Yeni şifre 8 ile 100 karakter arasında olmalıdır.")]
+        public string YeniSifre { get; set; } = string.Empty;
+    }
+
     public class GirisSonucDto
     {
         public string Token { get; set; } = string.Empty;
